@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -37,6 +38,7 @@ import { ProviderCasesComponent } from './pages/provider-cases/provider-cases.co
 import { ProviderPatientDetailsComponent } from './pages/provider-patient-details/provider-patient-details.component';
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
+import { ApiService } from './services/api.service';
 
 @NgModule({
   declarations: [
@@ -64,6 +66,7 @@ import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-buil
   imports: [
     BrowserModule,
     FormsModule,
+    HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatToolbarModule,
@@ -80,7 +83,7 @@ import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-buil
     MatCheckboxModule,
     MatSelectModule
   ],
-  providers: [],
+  providers: [ApiService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

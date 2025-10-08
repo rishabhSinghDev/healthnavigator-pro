@@ -1,0 +1,135 @@
+<div class="voice-call-container" *ngIf="callState?.isActive">
+  <div class="call-interface">
+    <!-- Header -->
+    <div class="call-header">
+      <mat-icon [class.pulse]="callState.status === 'in-progress'">{{ getStatusIcon() }}</mat-icon>
+      <h2>{{ getStatusMessage() }}</h2>
+    </div>
+
+    <!-- AI Avatar -->
+    <div class="ai-avatar-section">
+      <div class="ai-avatar" [class.speaking]="isSpeaking">
+        <div class="avatar-circle">
+          <mat-icon class="avatar-icon">support_agent</mat-icon>
+        </div>
+        <div class="sound-waves" *ngIf="isSpeaking">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <p class="ai-name">AI Health Assistant</p>
+    </div>
+
+    <!-- Current Question Display -->
+    <div class="current-question" *ngIf="callState.currentQuestion && callState.status === 'in-progress'">
+      <p>{{ callState.currentQuestion }}</p>
+    </div>
+
+    <!-- Transcript -->
+    <div class="transcript-container">
+      <div class="transcript-header">
+        <mat-icon>chat</mat-icon>
+        <span>Conversation Transcript</span>
+      </div>
+      <div class="transcript-messages">
+        <div *ngFor="let message of callState.transcript" 
+             class="message"
+             [class.ai-message]="message.speaker === 'AI'"
+             [class.user-message]="message.speaker === 'User'">
+          <div class="message-speaker">{{ message.speaker }}</div>
+          <div class="message-text">{{ message.text }}</div>
+          <div class="message-time">{{ message.timestamp | date:'short' }}</div>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div class="message ai-message" *ngIf="callState.status === 'analyzing'">
+          <div class="message-speaker">AI</div>
+          <div class="message-text">
+            <mat-spinner diameter="20"></mat-spinner>
+            <span style="margin-left: 10px;">Analyzing your responses...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendation Display -->
+    <div class="recommendation-card" *ngIf="callState.aiRecommendation && callState.status === 'completed'">
+      <h3>AI Recommendation</h3>
+      <div class="recommendation-details">
+        <div class="detail-item">
+          <mat-icon>medical_services</mat-icon>
+          <div>
+            <strong>Recommended Specialty:</strong>
+            <p>{{ callState.aiRecommendation.specialty }}</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <mat-icon>person</mat-icon>
+          <div>
+            <strong>Suggested Provider:</strong>
+            <p>{{ callState.aiRecommendation.provider }}</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <mat-icon>warning</mat-icon>
+          <div>
+            <strong>Severity Score:</strong>
+            <p>{{ callState.aiRecommendation.severityScore }}/10</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <mat-icon>event</mat-icon>
+          <div>
+            <strong>Next Available:</strong>
+            <p>{{ callState.aiRecommendation.nextAvailable | date:'medium' }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="symptoms-list">
+        <strong>Identified Symptoms:</strong>
+        <div class="symptoms">
+          <span *ngFor="let symptom of callState.aiRecommendation.symptoms" class="symptom-chip">
+            {{ symptom }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="call-controls">
+      <button mat-fab color="accent" 
+              (click)="toggleMute()" 
+              [disabled]="callState.status !== 'in-progress'"
+              class="control-button">
+        <mat-icon>{{ isMuted ? 'mic_off' : 'mic' }}</mat-icon>
+      </button>
+      
+      <button mat-fab color="warn" 
+              (click)="endCall()" 
+              class="control-button end-call">
+        <mat-icon>call_end</mat-icon>
+      </button>
+      
+      <button mat-fab color="primary" 
+              (click)="bookAppointment()"
+              *ngIf="callState.status === 'completed' && callState.aiRecommendation"
+              class="control-button">
+        <mat-icon>event_available</mat-icon>
+      </button>
+    </div>
+
+    <!-- Status Messages -->
+    <div class="status-messages">
+      <p *ngIf="callState.status === 'connecting'" class="status-text">
+        Please wait while we connect you to our AI Health Assistant...
+      </p>
+      <p *ngIf="callState.status === 'in-progress'" class="status-text">
+        Please speak clearly when answering the questions.
+      </p>
+      <p *ngIf="callState.status === 'completed'" class="status-text success">
+        Assessment complete! Review the recommendation above.
+      </p>
+    </div>
+  </div>
+</div>
