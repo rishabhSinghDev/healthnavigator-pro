@@ -1,0 +1,158 @@
+<section class="space-y-6">
+  <!-- Anomaly Notification -->
+  <div *ngIf="showAnomalyNotification" class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border-2 border-amber-400 dark:border-amber-600 shadow-lg p-4 animate-pulse">
+    <div class="flex items-start gap-3">
+      <div class="flex-1">
+        <div class="font-semibold text-lg text-amber-900 dark:text-amber-100">⚠️ Anomaly Detected in Vitals</div>
+        <p class="text-sm text-amber-800 dark:text-amber-200 mt-1">
+          Our analysis detected irregular patterns in your knee joint mobility and elevated inflammation markers. 
+          Based on your medical history, we recommend consulting with an orthopedic specialist near you.
+        </p>
+        <div class="mt-3 flex items-center gap-2">
+          <button mat-raised-button class="!bg-amber-600 hover:!bg-amber-700 !text-white" (click)="goToSpecialists()">
+            View Specialists Near You
+          </button>
+          <button mat-button (click)="dismissNotification()">Dismiss</button>
+        </div>
+      </div>
+      <button mat-icon-button (click)="dismissNotification()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Greeting -->
+  <div class="flex items-end justify-between">
+    <div class="transition-all duration-700" [class.opacity-0]="!entered" [class.translate-y-2]="!entered">
+      <div class="text-2xl md:text-3xl font-semibold">
+        {{ greeting() }}, {{ name() }}
+      </div>
+      <div class="text-slate-500 dark:text-slate-300">Your Health, Our Intelligence</div>
+    </div>
+    <!-- Smartwatch status pill -->
+    <div class="px-3 py-1 rounded-full text-sm flex items-center gap-2"
+         [ngClass]="watchConnected() ? 'bg-tranquil-100 text-tranquil-700 dark:bg-tranquil-800 dark:text-tranquil-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'">
+      <mat-icon class="!text-base" [ngClass]="watchConnected() ? 'animate-pulse' : ''">watch</mat-icon>
+      <span>Smart Watch {{ watchConnected() ? 'Connected' : 'Connecting…' }}</span>
+    </div>
+  </div>
+
+  <!-- Anomaly banner -->
+  <div *ngIf="recentAlert()" class="rounded-lg p-3 bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border border-amber-200 dark:border-amber-700">
+    <span class="font-medium">Recent Alert:</span> ⚠️ {{ recentAlert() }}
+    <button mat-button color="primary" class="ml-2 !text-tranquil-700 dark:!text-tranquil-300 underline" (click)="goFindCare()">See specialists near you</button>
+  </div>
+
+  <!-- CTA tiles -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="goMonitor()">
+      <div class="flex items-center gap-3">
+        <mat-icon class="text-tranquil-500">monitor_heart</mat-icon>
+        <div class="font-semibold">Monitor</div>
+      </div>
+      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Vitals & Health</div>
+    </div>
+
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="goFindCare()">
+      <div class="flex items-center gap-3">
+        <mat-icon class="text-tranquil-500">local_hospital</mat-icon>
+        <div class="font-semibold">Find Care</div>
+      </div>
+      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Near You (AutoNav)</div>
+    </div>
+
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" routerLink="/precover/recovery-plan">
+      <div class="flex items-center gap-3">
+        <mat-icon class="text-tranquil-500">timeline</mat-icon>
+        <div class="font-semibold">Recovery Plan</div>
+      </div>
+      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Track Progress</div>
+    </div>
+
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" routerLink="/precover/action-items">
+      <div class="flex items-center gap-3">
+        <mat-icon class="text-tranquil-500">checklist</mat-icon>
+        <div class="font-semibold">Action Items</div>
+      </div>
+      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Daily Tasks</div>
+    </div>
+  </div>
+
+  <!-- Status summary -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-4">
+    <mat-chip-listbox>
+      <mat-chip [ngClass]="statusLabel() === 'Normal' ? 'bg-tranquil-100 text-tranquil-700 dark:bg-tranquil-900/40 dark:text-tranquil-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'">
+        ❤️ Vitals: {{ statusLabel() }}
+      </mat-chip>
+      <mat-chip class="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+        🔄 Real‑time
+      </mat-chip>
+      <mat-chip class="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+        📍 Noida, Uttar Pradesh
+      </mat-chip>
+    </mat-chip-listbox>
+  </div>
+
+  <!-- Health Profile Card -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <mat-icon class="text-tranquil-600 text-3xl">account_circle</mat-icon>
+        <div>
+          <div class="font-semibold text-lg">Health Profile</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Member ID: {{ profile().memberId }}</div>
+        </div>
+      </div>
+      <button mat-button routerLink="/precover/appointments" class="!text-tranquil-600">
+        <mat-icon>history</mat-icon>
+        <span class="ml-1">View History</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Plan Details -->
+      <div>
+        <div class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Insurance Plan</div>
+        <div class="space-y-1 text-sm">
+          <div><span class="text-slate-500 dark:text-slate-400">Plan:</span> <span class="font-medium">{{ profile().planName }}</span></div>
+          <div><span class="text-slate-500 dark:text-slate-400">Coverage:</span> <span class="font-medium">{{ profile().coverage }}</span></div>
+          <div><span class="text-slate-500 dark:text-slate-400">Deductible:</span> <span class="font-medium">{{ profile().deductible }}</span></div>
+        </div>
+      </div>
+
+      <!-- Medical History -->
+      <div>
+        <div class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Medical History</div>
+        <ul class="space-y-1 text-sm">
+          <li *ngFor="let item of profile().medicalHistory" class="flex items-start gap-2">
+            <mat-icon class="!text-base text-slate-400">fiber_manual_record</mat-icon>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Vital Thresholds -->
+    <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+      <div class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Personalized Vital Thresholds</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
+          <div class="text-slate-500 dark:text-slate-400">Max HR</div>
+          <div class="font-semibold">{{ profile().vitalThresholds.hrMax }} bpm</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
+          <div class="text-slate-500 dark:text-slate-400">Max BP (Sys)</div>
+          <div class="font-semibold">{{ profile().vitalThresholds.bpSysMax }} mmHg</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
+          <div class="text-slate-500 dark:text-slate-400">Max BP (Dia)</div>
+          <div class="font-semibold">{{ profile().vitalThresholds.bpDiaMax }} mmHg</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
+          <div class="text-slate-500 dark:text-slate-400">Min SpO₂</div>
+          <div class="font-semibold">{{ profile().vitalThresholds.spo2Min }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

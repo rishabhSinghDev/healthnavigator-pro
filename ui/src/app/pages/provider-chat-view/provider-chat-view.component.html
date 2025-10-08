@@ -1,0 +1,47 @@
+<section class="h-[calc(100vh-200px)] flex flex-col">
+  <!-- Chat Header -->
+  <div class="rounded-t-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-3">
+    <button mat-icon-button [routerLink]="['/provider/patient', patientId]">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex items-center gap-3 flex-1">
+      <div class="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+        {{ patientName.charAt(0) }}
+      </div>
+      <div>
+        <div class="font-semibold">{{ patientName }}</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">Patient ID: {{ patientId }}</div>
+      </div>
+    </div>
+    <mat-icon class="text-green-500">circle</mat-icon>
+    <span class="text-xs text-slate-500 dark:text-slate-400">Online</span>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="flex-1 bg-slate-50 dark:bg-slate-900/30 p-4 overflow-y-auto space-y-4">
+    <div *ngFor="let msg of messages" class="flex" [ngClass]="msg.sender === 'provider' ? 'justify-end' : 'justify-start'">
+      <div class="max-w-[70%]">
+        <div class="text-xs text-slate-500 dark:text-slate-400 mb-1" [ngClass]="msg.sender === 'provider' ? 'text-right' : 'text-left'">
+          {{ msg.senderName }} • {{ msg.timestamp }}
+        </div>
+        <div class="rounded-2xl px-4 py-2 shadow" 
+             [ngClass]="msg.sender === 'provider' ? 'bg-tranquil-600 text-white rounded-br-none' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-none'">
+          {{ msg.message }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Input -->
+  <div class="rounded-b-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="flex items-center gap-3">
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>Type your message...</mat-label>
+        <input matInput [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
+      </mat-form-field>
+      <button mat-fab color="primary" class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="sendMessage()" [disabled]="!newMessage.trim()">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+  </div>
+</section>

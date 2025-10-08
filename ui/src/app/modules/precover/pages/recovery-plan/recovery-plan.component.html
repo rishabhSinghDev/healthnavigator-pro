@@ -1,0 +1,83 @@
+<section class="space-y-6">
+  <!-- Header -->
+  <div>
+    <div class="text-2xl font-semibold mb-2">{{ planTitle }}</div>
+    <div class="text-sm text-slate-600 dark:text-slate-400 space-y-1">
+      <div class="flex items-center gap-2">
+        <mat-icon class="!text-base">person</mat-icon>
+        <span>Prescribed by: {{ providerName }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <mat-icon class="!text-base">calendar_today</mat-icon>
+        <span>{{ startDate }} - {{ estimatedCompletion }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overall Progress -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="flex items-center justify-between mb-3">
+      <div class="font-semibold text-lg">Overall Progress</div>
+      <div class="text-2xl font-bold text-tranquil-600">{{ overallProgress }}%</div>
+    </div>
+    <div class="w-full h-4 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+      <div class="h-4 bg-gradient-to-r from-tranquil-500 to-tranquil-600 transition-all duration-500" [style.width.%]="overallProgress"></div>
+    </div>
+  </div>
+
+  <!-- Milestones Timeline -->
+  <div class="space-y-4">
+    <div class="text-lg font-semibold">Recovery Milestones</div>
+    <div class="relative">
+      <!-- Timeline line -->
+      <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-slate-200 dark:bg-slate-700"></div>
+      
+      <div class="space-y-6">
+        <div *ngFor="let milestone of milestones; let i = index" class="relative">
+          <!-- Timeline dot -->
+          <div class="absolute left-6 top-6 -translate-x-1/2 z-10">
+            <mat-icon [ngClass]="milestone.status === 'completed' ? 'text-green-600' : milestone.status === 'in-progress' ? 'text-blue-600' : 'text-slate-400'">{{ getStatusIcon(milestone.status) }}</mat-icon>
+          </div>
+          
+          <!-- Milestone card -->
+          <div class="ml-16 rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex-1">
+                <div class="font-semibold text-lg mb-1">{{ milestone.title }}</div>
+                <p class="text-sm text-slate-600 dark:text-slate-400">{{ milestone.description }}</p>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full ml-3" [ngClass]="getStatusColor(milestone.status)">{{ milestone.status | titlecase }}</span>
+            </div>
+            
+            <div class="flex items-center gap-4 mt-3">
+              <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <mat-icon class="!text-base">event</mat-icon>
+                <span>Target: {{ milestone.targetDate }}</span>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div class="h-2 bg-tranquil-500 transition-all" [style.width.%]="milestone.progress"></div>
+                  </div>
+                  <span class="text-xs text-slate-600 dark:text-slate-400">{{ milestone.progress }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex gap-3">
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" routerLink="/precover/action-items">
+      <mat-icon>checklist</mat-icon>
+      <span class="ml-2">View Action Items</span>
+    </button>
+    <button mat-stroked-button routerLink="/precover/appointments">
+      <mat-icon>schedule</mat-icon>
+      <span class="ml-2">Schedule Follow-up</span>
+    </button>
+  </div>
+</section>

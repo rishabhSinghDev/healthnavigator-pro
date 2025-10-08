@@ -1,0 +1,53 @@
+<section class="space-y-4">
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="fill">
+        <mat-label>Patient Name</mat-label>
+        <input matInput [(ngModel)]="patientName" />
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>DOB</mat-label>
+        <input matInput [(ngModel)]="dob" />
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Specialty</mat-label>
+        <input matInput placeholder="e.g., Orthopedics" [(ngModel)]="specialty" />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <mat-form-field class="w-full" appearance="fill">
+      <mat-label>Consultation Transcript</mat-label>
+      <textarea matInput rows="5" [(ngModel)]="transcript" placeholder="Paste or dictate the consultation notes..."></textarea>
+    </mat-form-field>
+    <div class="flex items-center gap-3">
+      <button mat-raised-button color="primary" class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="suggestCodes()">Suggest Codes</button>
+      <span *ngIf="approvalPct" class="px-3 py-1 rounded-full text-sm"
+            [ngClass]="approvalPct >= 90 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200'">
+        Approval likelihood: {{ approvalPct }}%
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="font-semibold mb-2">ICD-10 Suggestions</div>
+      <mat-chip-listbox>
+        <mat-chip *ngFor="let code of icdSuggestions" (click)="toggleICD(code)" [selected]="selectedICD.includes(code)">{{ code }}</mat-chip>
+      </mat-chip-listbox>
+    </div>
+
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="font-semibold mb-2">CPT Suggestions</div>
+      <mat-chip-listbox>
+        <mat-chip *ngFor="let code of cptSuggestions" (click)="toggleCPT(code)" [selected]="selectedCPT.includes(code)">{{ code }}</mat-chip>
+      </mat-chip-listbox>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-3">
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="routeToPayer()">Route to Payer</button>
+    <button mat-stroked-button (click)="routeToTeam()">Route to Medical Team</button>
+  </div>
+</section>

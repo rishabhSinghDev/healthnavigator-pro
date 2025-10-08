@@ -1,0 +1,29 @@
+<section class="space-y-6">
+  <div class="text-2xl font-semibold">Live Vitals Monitor</div>
+  
+  <!-- Current vitals stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="text-xs text-slate-500 dark:text-slate-400">Heart Rate</div>
+      <div class="text-2xl font-semibold">{{ state.vitals()?.hr ?? '—' }} <span class="text-sm">bpm</span></div>
+    </div>
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="text-xs text-slate-500 dark:text-slate-400">SpO₂</div>
+      <div class="text-2xl font-semibold">{{ state.vitals()?.spo2 ?? '—' }} <span class="text-sm">%</span></div>
+    </div>
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="text-xs text-slate-500 dark:text-slate-400">BP (Systolic)</div>
+      <div class="text-2xl font-semibold">{{ state.vitals()?.bpSys ?? '—' }} <span class="text-sm">mmHg</span></div>
+    </div>
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+      <div class="text-xs text-slate-500 dark:text-slate-400">BP (Diastolic)</div>
+      <div class="text-2xl font-semibold">{{ state.vitals()?.bpDia ?? '—' }} <span class="text-sm">mmHg</span></div>
+    </div>
+  </div>
+
+  <!-- Live chart -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="text-sm text-slate-500 dark:text-slate-400 mb-2">Real-time Heart Rate</div>
+    <canvas #chartCanvas height="120"></canvas>
+  </div>
+</section>

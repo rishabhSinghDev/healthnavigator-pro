@@ -1,0 +1,37 @@
+/* You can add global styles to this file, and also import other style files */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global tranquil theming */
+:root {
+  --bg: theme('colors.slate.50');
+  --fg: theme('colors.slate.800');
+  --accent: theme('colors.tranquil.500');
+}
+
+.dark {
+  --bg: theme('colors.slate.900');
+  --fg: theme('colors.slate.200');
+  --accent: theme('colors.tranquil.400');
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* Utility for full-height layouts */
+.app-shell {
+  @apply min-h-screen flex flex-col;
+}
+
+/* Leaflet map default height */
+.map-container {
+  height: 320px;
+}

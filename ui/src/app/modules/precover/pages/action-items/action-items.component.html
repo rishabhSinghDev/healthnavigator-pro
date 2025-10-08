@@ -1,0 +1,132 @@
+<section class="space-y-6">
+  <!-- Header with Progress -->
+  <div class="flex items-center justify-between">
+    <div class="text-2xl font-semibold">Action Items</div>
+    <div class="text-sm text-slate-600 dark:text-slate-400">
+      <span class="font-semibold text-tranquil-600">{{ completedCount }}</span> of <span class="font-semibold">{{ totalCount }}</span> completed
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+      <div class="h-3 bg-tranquil-500 transition-all duration-300" [style.width.%]="(completedCount / totalCount) * 100"></div>
+    </div>
+  </div>
+
+  <!-- Medication -->
+  <div *ngIf="itemsByCategory.medication.length > 0">
+    <div class="flex items-center gap-2 mb-3">
+      <mat-icon [ngClass]="getCategoryColor('medication')">{{ getCategoryIcon('medication') }}</mat-icon>
+      <span class="font-semibold text-lg">Medication</span>
+    </div>
+    <div class="space-y-2">
+      <div *ngFor="let item of itemsByCategory.medication" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition" [class.opacity-60]="item.completed">
+        <div class="flex items-start gap-3">
+          <mat-checkbox [checked]="item.completed" (change)="toggleItem(item)" color="primary"></mat-checkbox>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-medium" [class.line-through]="item.completed">{{ item.title }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full" [ngClass]="getPriorityColor(item.priority)">{{ item.priority }}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.description }}</p>
+            <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <mat-icon class="!text-sm">calendar_today</mat-icon>
+              <span>Due: {{ item.dueDate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise -->
+  <div *ngIf="itemsByCategory.exercise.length > 0">
+    <div class="flex items-center gap-2 mb-3">
+      <mat-icon [ngClass]="getCategoryColor('exercise')">{{ getCategoryIcon('exercise') }}</mat-icon>
+      <span class="font-semibold text-lg">Exercise & Physical Therapy</span>
+    </div>
+    <div class="space-y-2">
+      <div *ngFor="let item of itemsByCategory.exercise" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition" [class.opacity-60]="item.completed">
+        <div class="flex items-start gap-3">
+          <mat-checkbox [checked]="item.completed" (change)="toggleItem(item)" color="primary"></mat-checkbox>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-medium" [class.line-through]="item.completed">{{ item.title }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full" [ngClass]="getPriorityColor(item.priority)">{{ item.priority }}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.description }}</p>
+            <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <mat-icon class="!text-sm">calendar_today</mat-icon>
+              <span>Due: {{ item.dueDate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Follow-up -->
+  <div *ngIf="itemsByCategory['follow-up'].length > 0">
+    <div class="flex items-center gap-2 mb-3">
+      <mat-icon [ngClass]="getCategoryColor('follow-up')">{{ getCategoryIcon('follow-up') }}</mat-icon>
+      <span class="font-semibold text-lg">Follow-up Appointments</span>
+    </div>
+    <div class="space-y-2">
+      <div *ngFor="let item of itemsByCategory['follow-up']" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition" [class.opacity-60]="item.completed">
+        <div class="flex items-start gap-3">
+          <mat-checkbox [checked]="item.completed" (change)="toggleItem(item)" color="primary"></mat-checkbox>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-medium" [class.line-through]="item.completed">{{ item.title }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full" [ngClass]="getPriorityColor(item.priority)">{{ item.priority }}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.description }}</p>
+            <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <mat-icon class="!text-sm">calendar_today</mat-icon>
+              <span>Due: {{ item.dueDate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lifestyle -->
+  <div *ngIf="itemsByCategory.lifestyle.length > 0">
+    <div class="flex items-center gap-2 mb-3">
+      <mat-icon [ngClass]="getCategoryColor('lifestyle')">{{ getCategoryIcon('lifestyle') }}</mat-icon>
+      <span class="font-semibold text-lg">Lifestyle & Self-Care</span>
+    </div>
+    <div class="space-y-2">
+      <div *ngFor="let item of itemsByCategory.lifestyle" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition" [class.opacity-60]="item.completed">
+        <div class="flex items-start gap-3">
+          <mat-checkbox [checked]="item.completed" (change)="toggleItem(item)" color="primary"></mat-checkbox>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-medium" [class.line-through]="item.completed">{{ item.title }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full" [ngClass]="getPriorityColor(item.priority)">{{ item.priority }}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.description }}</p>
+            <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <mat-icon class="!text-sm">calendar_today</mat-icon>
+              <span>Due: {{ item.dueDate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex gap-3">
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" routerLink="/precover/recovery-plan">
+      <mat-icon>timeline</mat-icon>
+      <span class="ml-2">View Recovery Plan</span>
+    </button>
+    <button mat-stroked-button routerLink="/precover/appointments">
+      <mat-icon>schedule</mat-icon>
+      <span class="ml-2">Schedule Appointment</span>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,164 @@
+<section class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="text-2xl font-semibold">{{ patient.name }}</div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Patient ID: {{ patient.id }} | Member ID: {{ patient.memberId }}</div>
+    </div>
+    <button mat-button routerLink="/provider/cases">
+      <mat-icon>arrow_back</mat-icon>
+      <span class="ml-1">Back to Cases</span>
+    </button>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="flex gap-3">
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" (click)="startChat()">
+      <mat-icon>chat</mat-icon>
+      <span class="ml-2">Chat with Patient</span>
+    </button>
+    <button mat-raised-button class="!bg-blue-600 hover:!bg-blue-700 !text-white" (click)="createRecoveryPlan()">
+      <mat-icon>add_task</mat-icon>
+      <span class="ml-2">Create Recovery Plan</span>
+    </button>
+    <button mat-stroked-button (click)="viewFullHistory()">
+      <mat-icon>history</mat-icon>
+      <span class="ml-2">Full History</span>
+    </button>
+  </div>
+
+  <!-- Patient Info & Vitals -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- PHI & Demographics -->
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+      <div class="font-semibold text-lg mb-4 flex items-center gap-2">
+        <mat-icon class="text-tranquil-600">person</mat-icon>
+        <span>Patient Information (PHI)</span>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Date of Birth:</span>
+          <span class="font-medium">{{ patient.dob }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Age:</span>
+          <span class="font-medium">{{ patient.age }} years</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Gender:</span>
+          <span class="font-medium">{{ patient.gender }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Insurance Plan:</span>
+          <span class="font-medium">{{ patient.planName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Vitals -->
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+      <div class="font-semibold text-lg mb-4 flex items-center gap-2">
+        <mat-icon class="text-red-600">favorite</mat-icon>
+        <span>Current Vitals</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3 rounded-lg" [ngClass]="isVitalAbnormal('hr', patient.currentVitals.hr) ? 'bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-900/30'">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Heart Rate</div>
+          <div class="text-xl font-semibold" [ngClass]="isVitalAbnormal('hr', patient.currentVitals.hr) ? 'text-red-600' : ''">{{ patient.currentVitals.hr }} <span class="text-sm">bpm</span></div>
+        </div>
+        <div class="p-3 rounded-lg" [ngClass]="isVitalAbnormal('spo2', patient.currentVitals.spo2) ? 'bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-900/30'">
+          <div class="text-xs text-slate-500 dark:text-slate-400">SpO₂</div>
+          <div class="text-xl font-semibold" [ngClass]="isVitalAbnormal('spo2', patient.currentVitals.spo2) ? 'text-red-600' : ''">{{ patient.currentVitals.spo2 }} <span class="text-sm">%</span></div>
+        </div>
+        <div class="p-3 rounded-lg" [ngClass]="isVitalAbnormal('bpSys', patient.currentVitals.bpSys) ? 'bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-900/30'">
+          <div class="text-xs text-slate-500 dark:text-slate-400">BP (Sys)</div>
+          <div class="text-xl font-semibold" [ngClass]="isVitalAbnormal('bpSys', patient.currentVitals.bpSys) ? 'text-red-600' : ''">{{ patient.currentVitals.bpSys }} <span class="text-sm">mmHg</span></div>
+        </div>
+        <div class="p-3 rounded-lg" [ngClass]="isVitalAbnormal('bpDia', patient.currentVitals.bpDia) ? 'bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-900/30'">
+          <div class="text-xs text-slate-500 dark:text-slate-400">BP (Dia)</div>
+          <div class="text-xl font-semibold" [ngClass]="isVitalAbnormal('bpDia', patient.currentVitals.bpDia) ? 'text-red-600' : ''">{{ patient.currentVitals.bpDia }} <span class="text-sm">mmHg</span></div>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 mt-3">Last updated: {{ patient.currentVitals.lastUpdated }}</div>
+    </div>
+  </div>
+
+  <!-- Detected Issues -->
+  <div class="rounded-xl bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-400 dark:border-amber-600 shadow p-4">
+    <div class="font-semibold text-lg mb-3 flex items-center gap-2 text-amber-900 dark:text-amber-100">
+      <mat-icon>warning</mat-icon>
+      <span>Detected Issues</span>
+    </div>
+    <ul class="space-y-2">
+      <li *ngFor="let issue of patient.detectedIssues" class="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-200">
+        <mat-icon class="!text-base">fiber_manual_record</mat-icon>
+        <span>{{ issue }}</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Medical History & Medications -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Medical History -->
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+      <div class="font-semibold text-lg mb-4 flex items-center gap-2">
+        <mat-icon class="text-blue-600">medical_services</mat-icon>
+        <span>Medical History</span>
+      </div>
+      <ul class="space-y-2">
+        <li *ngFor="let item of patient.medicalHistory" class="flex items-start gap-2 text-sm">
+          <mat-icon class="!text-base text-slate-400">fiber_manual_record</mat-icon>
+          <span>{{ item }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Medications & Allergies -->
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+      <div class="font-semibold text-lg mb-4 flex items-center gap-2">
+        <mat-icon class="text-green-600">medication</mat-icon>
+        <span>Current Medications</span>
+      </div>
+      <ul class="space-y-2 mb-4">
+        <li *ngFor="let med of patient.currentMedications" class="flex items-start gap-2 text-sm">
+          <mat-icon class="!text-base text-slate-400">fiber_manual_record</mat-icon>
+          <span>{{ med }}</span>
+        </li>
+      </ul>
+      
+      <div class="font-semibold text-sm mb-2 flex items-center gap-2 text-red-600">
+        <mat-icon class="!text-base">warning</mat-icon>
+        <span>Allergies</span>
+      </div>
+      <ul class="space-y-1">
+        <li *ngFor="let allergy of patient.allergies" class="flex items-start gap-2 text-sm text-red-600">
+          <mat-icon class="!text-base">fiber_manual_record</mat-icon>
+          <span>{{ allergy }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Vital Thresholds -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="font-semibold text-lg mb-4">Personalized Vital Thresholds</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3">
+        <div class="text-slate-500 dark:text-slate-400">Max HR</div>
+        <div class="font-semibold">{{ patient.vitalThresholds.hrMax }} bpm</div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3">
+        <div class="text-slate-500 dark:text-slate-400">Max BP (Sys)</div>
+        <div class="font-semibold">{{ patient.vitalThresholds.bpSysMax }} mmHg</div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3">
+        <div class="text-slate-500 dark:text-slate-400">Max BP (Dia)</div>
+        <div class="font-semibold">{{ patient.vitalThresholds.bpDiaMax }} mmHg</div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3">
+        <div class="text-slate-500 dark:text-slate-400">Min SpO₂</div>
+        <div class="font-semibold">{{ patient.vitalThresholds.spo2Min }}%</div>
+      </div>
+    </div>
+  </div>
+</section>

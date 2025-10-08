@@ -1,0 +1,22 @@
+<div class="app-shell" [class.dark]="isDark">
+  <mat-toolbar color="primary" class="!bg-tranquil-600 dark:!bg-tranquil-800">
+    <button mat-icon-button aria-label="Home">
+      <mat-icon>favorite</mat-icon>
+    </button>
+    <span class="ml-2 font-semibold tracking-wide">{{ title }}</span>
+    <span class="spacer flex-1"></span>
+
+    <mat-slide-toggle [checked]="isDark" (change)="onThemeToggle($event.checked)">
+      <span class="ml-2">{{ isDark ? 'Dark' : 'Light' }}</span>
+    </mat-slide-toggle>
+
+    <button mat-button (click)="logout()" class="ml-3">
+      <mat-icon>logout</mat-icon>
+      <span class="ml-1">Sign Out</span>
+    </button>
+  </mat-toolbar>
+
+  <main class="flex-1 p-4 md:p-6 lg:p-8">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,41 @@
+<section class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div class="text-2xl font-semibold">Pending Cases</div>
+    <button mat-button routerLink="/provider">
+      <mat-icon>arrow_back</mat-icon>
+      <span class="ml-1">Back to Dashboard</span>
+    </button>
+  </div>
+
+  <div class="space-y-4">
+    <div *ngFor="let case of cases" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="viewPatientDetails(case.patientId)">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-semibold text-lg">{{ case.patientName }}</span>
+            <span class="text-xs px-2 py-1 rounded-full" [ngClass]="getSeverityColor(case.severity)">{{ case.severity | titlecase }}</span>
+            <span class="text-xs px-2 py-1 rounded-full" [ngClass]="getStatusColor(case.status)">{{ case.status | titlecase }}</span>
+          </div>
+          <div class="text-sm text-slate-600 dark:text-slate-400 mb-2">{{ case.issue }}</div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1">
+              <mat-icon class="!text-sm">folder</mat-icon>
+              <span>{{ case.id }}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <mat-icon class="!text-sm">calendar_today</mat-icon>
+              <span>Assigned: {{ case.assignedDate }}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <mat-icon class="!text-sm">update</mat-icon>
+              <span>Updated: {{ case.lastUpdate }}</span>
+            </div>
+          </div>
+        </div>
+        <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" (click)="viewPatientDetails(case.patientId); $event.stopPropagation()">
+          View Details
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

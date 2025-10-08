@@ -1,0 +1,37 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-tranquil-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+  <div class="w-full max-w-md">
+    <div class="rounded-2xl bg-white/90 dark:bg-slate-800/90 shadow-2xl p-8">
+      <div class="text-center mb-8">
+        <mat-icon class="text-6xl text-tranquil-600 mb-2">favorite</mat-icon>
+        <h1 class="text-3xl font-bold text-slate-800 dark:text-slate-100">PreCover & AutoNav</h1>
+        <p class="text-slate-500 dark:text-slate-400 mt-2">Healthcare Intelligence Platform</p>
+      </div>
+
+      <form (ngSubmit)="login()" class="space-y-4">
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Username</mat-label>
+          <input matInput [(ngModel)]="username" name="username" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" [(ngModel)]="password" name="password" required />
+        </mat-form-field>
+
+        <div *ngIf="errorMessage" class="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+          {{ errorMessage }}
+        </div>
+
+        <button mat-raised-button type="submit" [disabled]="!username || !password" class="w-full !bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-3">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-6 text-xs text-slate-500 dark:text-slate-400 text-center space-y-1">
+        <p><strong>Demo Credentials:</strong></p>
+        <p>Member: member123 / memberpassword</p>
+        <p>Provider: provider123 / providerpassword</p>
+      </div>
+    </div>
+  </div>
+</div>

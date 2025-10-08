@@ -1,0 +1,134 @@
+<section class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="text-2xl font-semibold">Create Recovery Plan</div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">For: {{ patientName }} ({{ patientId }})</div>
+    </div>
+    <button mat-button (click)="cancel()">
+      <mat-icon>close</mat-icon>
+      <span class="ml-1">Cancel</span>
+    </button>
+  </div>
+
+  <!-- Plan Details -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="font-semibold text-lg mb-4">Plan Details</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Plan Title</mat-label>
+        <input matInput [(ngModel)]="planTitle" placeholder="e.g., Post-Knee Surgery Recovery Plan" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Start Date</mat-label>
+        <input matInput type="date" [(ngModel)]="startDate" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Estimated Duration (weeks)</mat-label>
+        <input matInput type="number" [(ngModel)]="estimatedDuration" min="1" required />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Milestones -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div class="font-semibold text-lg">Recovery Milestones</div>
+      <button mat-raised-button class="!bg-blue-600 hover:!bg-blue-700 !text-white" (click)="addMilestone()">
+        <mat-icon>add</mat-icon>
+        <span class="ml-1">Add Milestone</span>
+      </button>
+    </div>
+    
+    <div class="space-y-4">
+      <div *ngFor="let milestone of milestones; let i = index" class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-medium">Milestone {{ i + 1 }}</span>
+          <button mat-icon-button (click)="removeMilestone(i)" [disabled]="milestones.length === 1">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Title</mat-label>
+            <input matInput [(ngModel)]="milestone.title" placeholder="e.g., Phase 1: Immediate Post-Op" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Duration (weeks)</mat-label>
+            <input matInput type="number" [(ngModel)]="milestone.durationWeeks" min="1" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full md:col-span-2">
+            <mat-label>Description</mat-label>
+            <textarea matInput [(ngModel)]="milestone.description" rows="2" placeholder="Describe the goals and activities for this phase" required></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Target Date</mat-label>
+            <input matInput type="date" [(ngModel)]="milestone.targetDate" required />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Items -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div class="font-semibold text-lg">Action Items for Patient</div>
+      <button mat-raised-button class="!bg-green-600 hover:!bg-green-700 !text-white" (click)="addActionItem()">
+        <mat-icon>add</mat-icon>
+        <span class="ml-1">Add Action Item</span>
+      </button>
+    </div>
+    
+    <div class="space-y-4">
+      <div *ngFor="let item of actionItems; let i = index" class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-medium">Action Item {{ i + 1 }}</span>
+          <button mat-icon-button (click)="removeActionItem(i)" [disabled]="actionItems.length === 1">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Title</mat-label>
+            <input matInput [(ngModel)]="item.title" placeholder="e.g., Take pain medication" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Category</mat-label>
+            <mat-select [(ngModel)]="item.category" required>
+              <mat-option value="medication">Medication</mat-option>
+              <mat-option value="exercise">Exercise</mat-option>
+              <mat-option value="follow-up">Follow-up</mat-option>
+              <mat-option value="lifestyle">Lifestyle</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full md:col-span-2">
+            <mat-label>Description</mat-label>
+            <textarea matInput [(ngModel)]="item.description" rows="2" placeholder="Detailed instructions for the patient" required></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Due Date</mat-label>
+            <input matInput type="date" [(ngModel)]="item.dueDate" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Priority</mat-label>
+            <mat-select [(ngModel)]="item.priority" required>
+              <mat-option value="high">High</mat-option>
+              <mat-option value="medium">Medium</mat-option>
+              <mat-option value="low">Low</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex gap-3 justify-end">
+    <button mat-stroked-button (click)="cancel()">Cancel</button>
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" (click)="savePlan()" [disabled]="!planTitle || !startDate">
+      <mat-icon>save</mat-icon>
+      <span class="ml-2">Save Recovery Plan</span>
+    </button>
+  </div>
+</section>
