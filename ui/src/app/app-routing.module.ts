@@ -16,6 +16,7 @@ import { ProviderCasesComponent } from './pages/provider-cases/provider-cases.co
 import { ProviderPatientDetailsComponent } from './pages/provider-patient-details/provider-patient-details.component';
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
+import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -34,6 +35,7 @@ const routes: Routes = [
   { path: 'autonav/precert', component: PrecertComponent },
   // Provider (tools)
   { path: 'provider', component: ProviderDashboardComponent },
+  { path: 'provider/intake', component: ProviderIntakeComponent },
   { path: 'provider/cases', component: ProviderCasesComponent },
   { path: 'provider/patient/:patientId', component: ProviderPatientDetailsComponent },
   { path: 'provider/chat/:patientId', component: ProviderChatViewComponent },

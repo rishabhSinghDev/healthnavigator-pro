@@ -1,0 +1,50 @@
+<section class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div class="text-2xl font-semibold">Patient Intake</div>
+    <button mat-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      <span class="ml-1">Back to Dashboard</span>
+    </button>
+  </div>
+
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-8 text-center max-w-2xl mx-auto">
+    <div class="mb-6">
+      <mat-icon class="!text-2xl text-tranquil-600 mb-4">phone_in_talk</mat-icon>
+      <div class="text-2xl font-bold mb-3">Start Patient Intake Call</div>
+      <div class="text-base text-slate-600 dark:text-slate-300">
+        Initiate an AI-powered intake call to gather patient information, assess their condition, and schedule an appointment.
+      </div>
+    </div>
+
+    <div class="bg-slate-50 dark:bg-slate-900/30 rounded-lg p-6 mb-6 text-left">
+      <div class="font-semibold mb-3">The intake call will collect:</div>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-start gap-2">
+          <mat-icon class="!text-base text-tranquil-600">check_circle</mat-icon>
+          <span>Patient symptoms and condition details</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <mat-icon class="!text-base text-tranquil-600">check_circle</mat-icon>
+          <span>Mental health status and concerns</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <mat-icon class="!text-base text-tranquil-600">check_circle</mat-icon>
+          <span>Preferred appointment date and time</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <mat-icon class="!text-base text-tranquil-600">check_circle</mat-icon>
+          <span>Visit preference (in-person or virtual)</span>
+        </li>
+      </ul>
+    </div>
+
+    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-4 !px-8 !text-lg" (click)="startIntakeCall()">
+      <mat-icon class="!text mr-2">phone</mat-icon>
+      <span>Start Intake Call</span>
+    </button>
+
+    <div class="text-xs text-slate-500 dark:text-slate-400 mt-4">
+      Note: Call recording and transcription will be automatically saved to the patient's record
+    </div>
+  </div>
+</section>

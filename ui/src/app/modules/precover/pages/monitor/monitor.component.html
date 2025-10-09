@@ -1,11 +1,28 @@
 <section class="space-y-6">
-  <div class="text-2xl font-semibold">Live Vitals Monitor</div>
-  
+  <div class="flex items-center justify-between">
+    <div class="text-2xl font-semibold">Live Vitals Monitor</div>
+    <button mat-button routerLink="/precover">
+      <mat-icon>arrow_back</mat-icon>
+      <span class="ml-1">Back to Dashboard</span>
+    </button>
+  </div>
+
+  <!-- Simulation Badge -->
+  <div *ngIf="isSimulation" class="rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 p-3">
+    <div class="flex items-center gap-2 text-blue-800 dark:text-blue-200">
+      <mat-icon>science</mat-icon>
+      <span class="font-medium">Simulation Mode Active - Monitoring for anomalies...</span>
+    </div>
+  </div>
+
   <!-- Current vitals stats -->
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4" [ngClass]="state.vitals()?.hr > 105 ? 'ring-2 ring-red-500 bg-red-50 dark:bg-red-900/20' : ''">
       <div class="text-xs text-slate-500 dark:text-slate-400">Heart Rate</div>
-      <div class="text-2xl font-semibold">{{ state.vitals()?.hr ?? '—' }} <span class="text-sm">bpm</span></div>
+      <div class="text-2xl font-semibold" [ngClass]="state.vitals()?.hr > 105 ? 'text-red-600' : ''">
+        {{ state.vitals()?.hr ?? '—' }} <span class="text-sm">bpm</span>
+      </div>
+      <div *ngIf="state.vitals()?.hr > 105" class="text-xs text-red-600 mt-1">⚠️ Above threshold</div>
     </div>
     <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
       <div class="text-xs text-slate-500 dark:text-slate-400">SpO₂</div>
@@ -25,5 +42,167 @@
   <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
     <div class="text-sm text-slate-500 dark:text-slate-400 mb-2">Real-time Heart Rate</div>
     <canvas #chartCanvas height="120"></canvas>
+  </div>
+
+  <!-- Threshold Alert -->
+  <div *ngIf="showThresholdAlert" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="rounded-xl bg-red-500 text-white p-8 shadow-2xl max-w-md m-4 animate-pulse">
+      <div class="text-center">
+        <div class="flex justify-center mb-4">
+          <mat-icon class="!text-8xl">warning</mat-icon>
+        </div>
+        <div class="text-2xl font-bold mb-3">Abnormal Vitals Detected!</div>
+        <div class="text-lg">Your heart rate has exceeded the safe threshold</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Physical Activity Prompt -->
+  <div *ngIf="showPhysicalActivityPrompt" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-lg w-full relative">
+      <!-- Close button -->
+      <button mat-icon-button class="absolute top-3 z-10" (click)="cancelPhysicalActivityPrompt()">
+        <mat-icon>close</mat-icon>
+      </button>
+
+      <div class="p-8 pt-12">
+        <div class="text-center mb-6">
+          <div class="text-2xl font-bold mb-4">Quick Question</div>
+          <div class="text-base text-slate-600 dark:text-slate-300">
+            Were you doing any physical exercise or highly physical activity when this spike occurred?
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <button mat-raised-button class="!bg-green-600 hover:!bg-green-700 !text-white !py-4 !text-base" (click)="onPhysicalActivityResponse(true)">
+            Yes, I was exercising
+          </button>
+          <button mat-raised-button class="!bg-red-600 hover:!bg-red-700 !text-white !py-4 !text-base" (click)="onPhysicalActivityResponse(false)">
+            No, I wasn't
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Good Message -->
+  <div *ngIf="showAllGoodMessage" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-lg w-full relative">
+      <!-- Close button -->
+      <button mat-icon-button class="absolute top-3 z-10" (click)="closeAllGoodMessage()">
+        <mat-icon>close</mat-icon>
+      </button>
+
+      <div class="p-8 pt-12">
+        <div class="text-center mb-6">
+          <div class="text-2xl font-bold mb-4 text-green-600">All Good!</div>
+          <div class="text-base text-slate-600 dark:text-slate-300">
+            Phew! Your elevated heart rate is normal during physical activity. Keep up the good work!
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-4 !px-8" (click)="closeAllGoodMessage()">
+            Got it!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Prompt -->
+  <div *ngIf="showCallPrompt" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-lg w-full relative">
+      <!-- Close button -->
+      <button mat-icon-button class="absolute top-3 z-10" (click)="cancelCallPrompt()">
+        <mat-icon>close</mat-icon>
+      </button>
+
+      <div class="p-8 pt-12">
+        <div class="text-center mb-6">
+          <div class="text-2xl font-bold mb-4">We Sense Something's Not Right</div>
+          <div class="text-base text-slate-600 dark:text-slate-300">
+            Would you like to join a call with our AI health assistant to assess your condition?
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <button mat-raised-button class="!bg-green-600 hover:!bg-green-700 !text-white !py-4 !text-base" (click)="onCallPromptResponse(true)">
+            Yes, Start Call
+          </button>
+          <button mat-raised-button class="!bg-blue-600 hover:!bg-blue-700 !text-white !py-4 !text-base" (click)="onCallPromptResponse(false)">
+            No, Type Instead
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Text Form -->
+  <div *ngIf="showTextForm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-2xl w-full my-8 relative">
+      <!-- Close button -->
+      <button mat-icon-button class="absolute top-4 right-4 z-10" (click)="cancelTextForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+
+      <div class="p-8">
+        <div class="text-center mb-6">
+          <div class="text-2xl font-bold mb-2">Health Assessment Form</div>
+          <div class="text-sm text-slate-600 dark:text-slate-400">Please provide the following information</div>
+        </div>
+
+        <div class="space-y-4">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Describe your condition</mat-label>
+            <textarea matInput [(ngModel)]="textFormData.condition" rows="3" placeholder="Please describe what you're experiencing..." required></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>How are you feeling mentally?</mat-label>
+            <textarea matInput [(ngModel)]="textFormData.mentalHealth" rows="2" placeholder="Any anxiety, stress, or other concerns?" required></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Are you comfortable with a physical visit?</mat-label>
+            <mat-select [(ngModel)]="textFormData.physicalVisit" required>
+              <mat-option value="yes">Yes, I'm comfortable</mat-option>
+              <mat-option value="no">No, prefer virtual</mat-option>
+              <mat-option value="maybe">Not sure yet</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Preferred Date</mat-label>
+              <input matInput type="date" [(ngModel)]="textFormData.preferredDate" required />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Preferred Time</mat-label>
+              <mat-select [(ngModel)]="textFormData.preferredTime" required>
+                <mat-option value="morning">Morning (9 AM - 12 PM)</mat-option>
+                <mat-option value="afternoon">Afternoon (12 PM - 5 PM)</mat-option>
+                <mat-option value="evening">Evening (5 PM - 8 PM)</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-end mt-6">
+          <button mat-stroked-button (click)="cancelTextForm()" class="!py-3 !px-6">
+            Cancel
+          </button>
+          <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-3 !px-6" (click)="submitTextForm()">
+            Submit & Find Providers
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Call Interface (Commented out for teammate) -->
+  <div *ngIf="false" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <!-- AI Call UI to be implemented by teammate -->
+    <div class="text-white text-center p-8">
+      AI Call Interface - To be implemented
+    </div>
   </div>
 </section>

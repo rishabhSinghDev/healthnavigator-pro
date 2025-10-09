@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 
 // Minimal typings for SpeechRecognition
@@ -15,7 +15,7 @@ interface BotMessage {
   templateUrl: './chatbot.component.html',
   styleUrls: ['./chatbot.component.scss']
 })
-export class ChatbotComponent {
+export class ChatbotComponent implements OnDestroy {
   @Output() specialty = new EventEmitter<string>();
   @Output() queryText = new EventEmitter<string>();
 
@@ -25,6 +25,19 @@ export class ChatbotComponent {
   input = '';
   isRecording = false;
   private recognition?: SpeechRecognition;
+
+  ngOnDestroy(): void {
+    // Properly stop and dispose of speech recognition
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+        this.recognition = undefined;
+      } catch (e) {
+        // Already stopped
+      }
+    }
+    this.isRecording = false;
+  }
 
   get supported(): boolean {
     return typeof (window as any).webkitSpeechRecognition !== 'undefined' || typeof (window as any).SpeechRecognition !== 'undefined';

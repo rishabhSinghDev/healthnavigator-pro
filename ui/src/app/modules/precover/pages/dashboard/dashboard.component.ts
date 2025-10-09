@@ -26,17 +26,14 @@ export class DashboardComponent {
 
   constructor(private state: AppStateService, private router: Router) {
     setTimeout(() => (this.entered = true), 50);
-    // Show anomaly notification only once after login (check localStorage flag)
-    const anomalyShown = localStorage.getItem('anomalyShown');
-    if (!anomalyShown) {
-      setTimeout(() => {
-        this.showAnomalyNotification = true;
-        localStorage.setItem('anomalyShown', 'true');
-      }, 5000);
-    }
+    // Removed old anomaly notification - now using simulation flow
   }
 
-  goMonitor() { this.router.navigateByUrl('/precover/monitor'); }
+  startSimulation() {
+    // Navigate to monitor with simulation flag
+    this.router.navigate(['/precover/monitor'], { queryParams: { simulate: 'true' } });
+  }
+
   goFindCare() { this.router.navigateByUrl('/autonav/search'); }
   
   goToSpecialists() {

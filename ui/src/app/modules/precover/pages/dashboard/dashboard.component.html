@@ -21,76 +21,18 @@
     </div>
   </div>
 
-  <!-- Greeting -->
-  <div class="flex items-end justify-between">
-    <div class="transition-all duration-700" [class.opacity-0]="!entered" [class.translate-y-2]="!entered">
-      <div class="text-2xl md:text-3xl font-semibold">
-        {{ greeting() }}, {{ name() }}
-      </div>
-      <div class="text-slate-500 dark:text-slate-300">Your Health, Our Intelligence</div>
+  <!-- Centered Greeting -->
+  <div class="text-center transition-all duration-700" [class.opacity-0]="!entered" [class.translate-y-2]="!entered">
+    <div class="text-2xl md:text-3xl font-semibold mb-2">
+      {{ greeting() }}, {{ name() }}
     </div>
+    <div class="text-slate-500 dark:text-slate-300 mb-3">Your Health, Our Intelligence</div>
     <!-- Smartwatch status pill -->
-    <div class="px-3 py-1 rounded-full text-sm flex items-center gap-2"
+    <div class="inline-flex px-3 py-1 rounded-full text-sm items-center gap-2"
          [ngClass]="watchConnected() ? 'bg-tranquil-100 text-tranquil-700 dark:bg-tranquil-800 dark:text-tranquil-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'">
       <mat-icon class="!text-base" [ngClass]="watchConnected() ? 'animate-pulse' : ''">watch</mat-icon>
       <span>Smart Watch {{ watchConnected() ? 'Connected' : 'Connecting…' }}</span>
     </div>
-  </div>
-
-  <!-- Anomaly banner -->
-  <div *ngIf="recentAlert()" class="rounded-lg p-3 bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border border-amber-200 dark:border-amber-700">
-    <span class="font-medium">Recent Alert:</span> ⚠️ {{ recentAlert() }}
-    <button mat-button color="primary" class="ml-2 !text-tranquil-700 dark:!text-tranquil-300 underline" (click)="goFindCare()">See specialists near you</button>
-  </div>
-
-  <!-- CTA tiles -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="goMonitor()">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-tranquil-500">monitor_heart</mat-icon>
-        <div class="font-semibold">Monitor</div>
-      </div>
-      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Vitals & Health</div>
-    </div>
-
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="goFindCare()">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-tranquil-500">local_hospital</mat-icon>
-        <div class="font-semibold">Find Care</div>
-      </div>
-      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Near You (AutoNav)</div>
-    </div>
-
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" routerLink="/precover/recovery-plan">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-tranquil-500">timeline</mat-icon>
-        <div class="font-semibold">Recovery Plan</div>
-      </div>
-      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Track Progress</div>
-    </div>
-
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" routerLink="/precover/action-items">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-tranquil-500">checklist</mat-icon>
-        <div class="font-semibold">Action Items</div>
-      </div>
-      <div class="text-sm text-slate-500 dark:text-slate-300 mt-1">Daily Tasks</div>
-    </div>
-  </div>
-
-  <!-- Status summary -->
-  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-4">
-    <mat-chip-listbox>
-      <mat-chip [ngClass]="statusLabel() === 'Normal' ? 'bg-tranquil-100 text-tranquil-700 dark:bg-tranquil-900/40 dark:text-tranquil-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'">
-        ❤️ Vitals: {{ statusLabel() }}
-      </mat-chip>
-      <mat-chip class="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-        🔄 Real‑time
-      </mat-chip>
-      <mat-chip class="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-        📍 Noida, Uttar Pradesh
-      </mat-chip>
-    </mat-chip-listbox>
   </div>
 
   <!-- Health Profile Card -->
@@ -132,27 +74,66 @@
       </div>
     </div>
 
-    <!-- Vital Thresholds -->
-    <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-      <div class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Personalized Vital Thresholds</div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
-          <div class="text-slate-500 dark:text-slate-400">Max HR</div>
-          <div class="font-semibold">{{ profile().vitalThresholds.hrMax }} bpm</div>
+  </div>
+
+  <!-- Personalized Vital Baseline -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-4">Personalized Vital Baseline</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3 text-center">
+        <div class="text-slate-500 dark:text-slate-400 text-xs mb-1">Max HR</div>
+        <div class="flex items-center justify-center gap-1">
+          <div class="font-semibold text-lg">{{ profile().vitalThresholds.hrMax }}</div>
+          <mat-icon class="!text-lg text-green-500 cursor-help" 
+                    matTooltip="Your baseline is higher than average - indicates good cardiovascular fitness"
+                    matTooltipPosition="above">arrow_upward</mat-icon>
         </div>
-        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
-          <div class="text-slate-500 dark:text-slate-400">Max BP (Sys)</div>
-          <div class="font-semibold">{{ profile().vitalThresholds.bpSysMax }} mmHg</div>
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
-          <div class="text-slate-500 dark:text-slate-400">Max BP (Dia)</div>
-          <div class="font-semibold">{{ profile().vitalThresholds.bpDiaMax }} mmHg</div>
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-2">
-          <div class="text-slate-500 dark:text-slate-400">Min SpO₂</div>
-          <div class="font-semibold">{{ profile().vitalThresholds.spo2Min }}%</div>
-        </div>
+        <div class="text-xs text-slate-400">bpm</div>
       </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3 text-center">
+        <div class="text-slate-500 dark:text-slate-400 text-xs mb-1">Max BP (Sys)</div>
+        <div class="flex items-center justify-center gap-1">
+          <div class="font-semibold text-lg">{{ profile().vitalThresholds.bpSysMax }}</div>
+          <mat-icon class="!text-lg text-red-500 cursor-help" 
+                    matTooltip="Your baseline is higher than average - monitor regularly"
+                    matTooltipPosition="above">arrow_upward</mat-icon>
+        </div>
+        <div class="text-xs text-slate-400">mmHg</div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3 text-center">
+        <div class="text-slate-500 dark:text-slate-400 text-xs mb-1">Max BP (Dia)</div>
+        <div class="flex items-center justify-center gap-1">
+          <div class="font-semibold text-lg">{{ profile().vitalThresholds.bpDiaMax }}</div>
+          <mat-icon class="!text-lg text-green-500 cursor-help" 
+                    matTooltip="Your baseline is lower than average - excellent!"
+                    matTooltipPosition="above">arrow_downward</mat-icon>
+        </div>
+        <div class="text-xs text-slate-400">mmHg</div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-900/30 rounded p-3 text-center">
+        <div class="text-slate-500 dark:text-slate-400 text-xs mb-1">Min SpO₂</div>
+        <div class="flex items-center justify-center gap-1">
+          <div class="font-semibold text-lg">{{ profile().vitalThresholds.spo2Min }}</div>
+          <mat-icon class="!text-lg text-green-500 cursor-help" 
+                    matTooltip="Your baseline is lower than average - within healthy range"
+                    matTooltipPosition="above">arrow_downward</mat-icon>
+        </div>
+        <div class="text-xs text-slate-400">%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulate Anomaly Button -->
+  <div class="rounded-xl bg-gradient-to-r from-red-500 to-orange-500 shadow-lg p-6 text-white">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xl font-bold mb-2">🔬 Simulate Vital Anomaly</div>
+        <div class="text-sm opacity-90">Test the AI-powered health monitoring system</div>
+      </div>
+      <button mat-raised-button class="!bg-white !text-red-600 hover:!bg-red-50" (click)="startSimulation()">
+        <mat-icon>play_circle</mat-icon>
+        <span class="ml-2">Start Simulation</span>
+      </button>
     </div>
   </div>
 </section>
