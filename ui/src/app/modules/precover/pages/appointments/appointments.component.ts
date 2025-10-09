@@ -523,10 +523,14 @@ export class PreCertDialogComponent {
     const submitData = {
       preCertId: this.data.preCertId,
       appointmentId: this.data.appointmentId,
+      memberId: this.data.memberId,
+      providerId: this.data.providerId,
       icdCodes: this.data.service.diagnosisCodes.filter((d: any) => d.code).map((d: any) => d.code),
       cptCodes: this.data.service.procedureCodes.filter((p: any) => p.code).map((p: any) => p.code),
       clinicalJustification: this.data.service.clinicalJustification
     };
+
+    console.log('Submitting pre-cert with data:', submitData);
 
     this.apiService.submitPreCert(submitData).subscribe(
       response => {

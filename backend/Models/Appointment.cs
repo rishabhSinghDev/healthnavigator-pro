@@ -36,13 +36,4 @@ namespace HealthNavigatorPro.API.Models
         public DateTime Timestamp { get; set; }
     }
 
-    public class ClinicalNotes
-    {
-        public string NotesId { get; set; } = string.Empty;
-        public string AppointmentId { get; set; } = string.Empty;
-        public string Notes { get; set; } = string.Empty;
-        public List<string> Diagnosis { get; set; } = new();
-        public List<string> Prescriptions { get; set; } = new();
-        public DateTime CreatedDate { get; set; }
-    }
 }

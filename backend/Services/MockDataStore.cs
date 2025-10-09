@@ -14,6 +14,7 @@ namespace HealthNavigatorPro.API.Services
         private readonly Dictionary<string, List<string>> _icdToCptMappings;
         private readonly Dictionary<string, AICallScript> _aiCallScripts;
         private readonly List<PreCertification> _preCertifications;
+        private readonly List<ClinicalNotes> _clinicalNotes;
 
         private MockDataStore()
         {
@@ -24,6 +25,7 @@ namespace HealthNavigatorPro.API.Services
             _icdToCptMappings = InitializeMedicalCodeMappings();
             _aiCallScripts = InitializeAIScripts();
             _preCertifications = new List<PreCertification>();
+            _clinicalNotes = new List<ClinicalNotes>();
         }
 
         public static MockDataStore Instance
@@ -279,6 +281,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-003",
+                    Username = "amitkumar",
+                    Password = "doctor123",
                     Name = "Dr. Amit Kumar",
                     Specialty = "Internal Medicine",
                     Qualifications = new List<string> { "MD Internal Medicine", "MRCP" },
@@ -301,6 +305,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-004",
+                    Username = "sarah",
+                    Password = "doctor123",
                     Name = "Dr. Sarah Johnson",
                     Specialty = "Dermatology",
                     Qualifications = new List<string> { "MD Dermatology", "Diploma in Aesthetic Medicine" },
@@ -323,6 +329,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-005",
+                    Username = "mohammed",
+                    Password = "doctor123",
                     Name = "Dr. Mohammed Ali",
                     Specialty = "ENT",
                     Qualifications = new List<string> { "MS ENT", "Fellowship in Cochlear Implants" },
@@ -345,6 +353,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-006",
+                    Username = "neha",
+                    Password = "doctor123",
                     Name = "Dr. Neha Gupta",
                     Specialty = "Pulmonology",
                     Qualifications = new List<string> { "MD Pulmonology", "FCCP" },
@@ -367,6 +377,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-007",
+                    Username = "vikram",
+                    Password = "doctor123",
                     Name = "Dr. Vikram Singh",
                     Specialty = "Gastroenterology",
                     Qualifications = new List<string> { "MD", "DM Gastroenterology" },
@@ -389,6 +401,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-008",
+                    Username = "ananya",
+                    Password = "doctor123",
                     Name = "Dr. Ananya Reddy",
                     Specialty = "Neurology",
                     Qualifications = new List<string> { "MD Neurology", "FAAN" },
@@ -411,6 +425,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-009",
+                    Username = "ritu",
+                    Password = "doctor123",
                     Name = "Dr. Ritu Malhotra",
                     Specialty = "Pediatrics",
                     Qualifications = new List<string> { "MD Pediatrics", "Fellowship in Neonatology" },
@@ -433,6 +449,8 @@ namespace HealthNavigatorPro.API.Services
                 new Provider
                 {
                     ProviderId = "PROV-010",
+                    Username = "suresh",
+                    Password = "doctor123",
                     Name = "Dr. Suresh Verma",
                     Specialty = "General Physician",
                     Qualifications = new List<string> { "MBBS", "MD General Medicine" },
@@ -458,6 +476,7 @@ namespace HealthNavigatorPro.API.Services
         {
             return new List<Appointment>
             {
+                // Rishabh Singh (MEM-2024-001) - Multiple conditions
                 new Appointment
                 {
                     AppointmentId = "APT-001",
@@ -471,6 +490,108 @@ namespace HealthNavigatorPro.API.Services
                     Specialty = "Orthopedics",
                     Location = "Max Hospital, Sector 19, Noida",
                     Reason = "Knee pain follow-up"
+                },
+                new Appointment
+                {
+                    AppointmentId = "APT-002",
+                    MemberId = "MEM-2024-001",
+                    ProviderId = "PROV-001",
+                    PatientName = "Rishabh Singh",
+                    ProviderName = "Dr. Rajesh Sharma",
+                    ScheduledTime = DateTime.Now.AddDays(3).Date.AddHours(14),
+                    Type = "Check-up",
+                    Status = "upcoming",
+                    Specialty = "Cardiology",
+                    Location = "Apollo Hospital, Sector 26, Noida",
+                    Reason = "Routine cardiac check-up for hypertension"
+                },
+                new Appointment
+                {
+                    AppointmentId = "APT-003",
+                    MemberId = "MEM-2024-001",
+                    ProviderId = "PROV-003",
+                    PatientName = "Rishabh Singh",
+                    ProviderName = "Dr. Amit Kumar",
+                    ScheduledTime = DateTime.Now.AddDays(-5).Date.AddHours(11),
+                    Type = "Consultation",
+                    Status = "completed",
+                    Specialty = "Internal Medicine",
+                    Location = "Fortis Hospital, Sector 62, Noida",
+                    Reason = "Diabetes management"
+                },
+                
+                // Priya Sharma (MEM-2024-002) - Migraines & PCOS
+                new Appointment
+                {
+                    AppointmentId = "APT-004",
+                    MemberId = "MEM-2024-002",
+                    ProviderId = "PROV-008",
+                    PatientName = "Priya Sharma",
+                    ProviderName = "Dr. Ananya Reddy",
+                    ScheduledTime = DateTime.Now.Date.AddHours(15),
+                    Type = "Consultation",
+                    Status = "upcoming",
+                    Specialty = "Neurology",
+                    Location = "Kailash Hospital, Sector 27, Noida",
+                    Reason = "Chronic migraine treatment"
+                },
+                new Appointment
+                {
+                    AppointmentId = "APT-005",
+                    MemberId = "MEM-2024-002",
+                    ProviderId = "PROV-003",
+                    PatientName = "Priya Sharma",
+                    ProviderName = "Dr. Amit Kumar",
+                    ScheduledTime = DateTime.Now.AddDays(7).Date.AddHours(10),
+                    Type = "Follow-up",
+                    Status = "upcoming",
+                    Specialty = "Internal Medicine",
+                    Location = "Fortis Hospital, Sector 62, Noida",
+                    Reason = "PCOS management"
+                },
+                
+                // Amit Kumar (MEM-2024-003) - Senior with multiple conditions
+                new Appointment
+                {
+                    AppointmentId = "APT-006",
+                    MemberId = "MEM-2024-003",
+                    ProviderId = "PROV-001",
+                    PatientName = "Amit Kumar",
+                    ProviderName = "Dr. Rajesh Sharma",
+                    ScheduledTime = DateTime.Now.Date.AddHours(11),
+                    Type = "Check-up",
+                    Status = "upcoming",
+                    Specialty = "Cardiology",
+                    Location = "Apollo Hospital, Sector 26, Noida",
+                    Reason = "Heart disease monitoring"
+                },
+                new Appointment
+                {
+                    AppointmentId = "APT-007",
+                    MemberId = "MEM-2024-003",
+                    ProviderId = "PROV-002",
+                    PatientName = "Amit Kumar",
+                    ProviderName = "Dr. Priya Patel",
+                    ScheduledTime = DateTime.Now.AddDays(2).Date.AddHours(9),
+                    Type = "Follow-up",
+                    Status = "upcoming",
+                    Specialty = "Orthopedics",
+                    Location = "Max Hospital, Sector 19, Noida",
+                    Reason = "Arthritis pain management"
+                },
+                new Appointment
+                {
+                    AppointmentId = "APT-008",
+                    MemberId = "MEM-2024-003",
+                    ProviderId = "PROV-010",
+                    PatientName = "Amit Kumar",
+                    ProviderName = "Dr. Suresh Verma",
+                    ScheduledTime = DateTime.Now.AddDays(-3).Date.AddHours(10),
+                    Type = "Consultation",
+                    Status = "completed",
+                    Specialty = "General Physician",
+                    Location = "Prakash Hospital, Sector 30, Noida",
+                    Reason = "General health check-up"
                 }
             };
         }
@@ -759,6 +880,35 @@ namespace HealthNavigatorPro.API.Services
             }
             
             return GetMember(memberId);
+        }
+        
+        // Clinical Notes Management
+        public void SaveClinicalNotes(ClinicalNotes notes)
+        {
+            // Remove existing notes with same ID if updating
+            var existing = _clinicalNotes.FirstOrDefault(n => n.NotesId == notes.NotesId);
+            if (existing != null)
+            {
+                _clinicalNotes.Remove(existing);
+            }
+            
+            notes.LastModifiedDate = DateTime.Now;
+            _clinicalNotes.Add(notes);
+        }
+        
+        public ClinicalNotes? GetClinicalNotesByAppointment(string appointmentId)
+        {
+            return _clinicalNotes.FirstOrDefault(n => n.AppointmentId == appointmentId);
+        }
+        
+        public List<ClinicalNotes> GetClinicalNotesByPatient(string memberId)
+        {
+            return _clinicalNotes.Where(n => n.MemberId == memberId).OrderByDescending(n => n.VisitDate).ToList();
+        }
+        
+        public List<ClinicalNotes> GetClinicalNotesByProvider(string providerId)
+        {
+            return _clinicalNotes.Where(n => n.ProviderId == providerId).OrderByDescending(n => n.VisitDate).ToList();
         }
     }
 

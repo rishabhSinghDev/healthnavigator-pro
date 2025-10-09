@@ -494,4 +494,27 @@ export class ApiService {
       { headers: this.getHeaders() }
     );
   }
+
+  // Clinical Notes APIs
+  saveClinicalNotes(notes: any): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/clinicalnotes`,
+      notes,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getClinicalNotesByAppointment(appointmentId: string): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/clinicalnotes/appointment/${appointmentId}`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getClinicalNotesByPatient(memberId: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.baseUrl}/clinicalnotes/patient/${memberId}`,
+      { headers: this.getHeaders() }
+    );
+  }
 }

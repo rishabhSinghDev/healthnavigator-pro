@@ -43,6 +43,7 @@ import { ProviderPatientDetailsComponent } from './pages/provider-patient-detail
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
 import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake.component';
+import { ClinicalNotesDialogComponent } from './pages/clinical-notes-dialog/clinical-notes-dialog.component';
 import { ApiService } from './services/api.service';
 
 @NgModule({
@@ -68,7 +69,8 @@ import { ApiService } from './services/api.service';
     ProviderPatientDetailsComponent,
     ProviderChatViewComponent,
     ProviderRecoveryBuilderComponent,
-    ProviderIntakeComponent
+    ProviderIntakeComponent,
+    ClinicalNotesDialogComponent
   ],
   imports: [
     BrowserModule,

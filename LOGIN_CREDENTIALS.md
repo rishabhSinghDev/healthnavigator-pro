@@ -45,7 +45,7 @@ All authentication is handled through the backend API (`/api/auth/login`). No ha
 | `neha` | Dr. Neha Gupta | Pulmonology | PROV-006 |
 | `vikram` | Dr. Vikram Singh | Gastroenterology | PROV-007 |
 | `ananya` | Dr. Ananya Reddy | Neurology | PROV-008 |
-| `lisa` | Dr. Lisa Chen | Pediatrics | PROV-009 |
+| `ritu` | Dr. Ritu Malhotra | Pediatrics | PROV-009 |
 | `suresh` | Dr. Suresh Verma | General Physician | PROV-010 |
 
 ---

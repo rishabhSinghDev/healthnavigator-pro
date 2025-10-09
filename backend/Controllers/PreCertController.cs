@@ -18,29 +18,96 @@ namespace HealthNavigatorPro.API.Controllers
         [HttpPost("submit")]
         public IActionResult SubmitPreCert([FromBody] SubmitPreCertRequest request)
         {
+            // Try to get existing precert or create new one
             var preCert = _dataStore.GetPreCertification(request.PreCertId);
+            
             if (preCert == null)
             {
-                return NotFound(new { message = "Pre-certification not found" });
+                // Fetch member and provider information
+                var member = _dataStore.GetMember(request.MemberId ?? "");
+                var provider = _dataStore.GetProvider(request.ProviderId ?? "");
+                var appointment = _dataStore.GetAppointment(request.AppointmentId ?? "");
+                
+                if (member == null || provider == null)
+                {
+                    return BadRequest(new { message = "Member or provider not found" });
+                }
+                
+                // Create new precert from submission data with full details
+                preCert = new PreCertification
+                {
+                    PreCertId = request.PreCertId,
+                    AppointmentId = request.AppointmentId,
+                    MemberId = request.MemberId,
+                    ProviderId = request.ProviderId,
+                    Status = "submitted",
+                    CreatedDate = DateTime.UtcNow,
+                    SubmittedDate = DateTime.UtcNow,
+                    Patient = new PatientInfo
+                    {
+                        MemberId = member.MemberId,
+                        Name = member.Name,
+                        DateOfBirth = member.DateOfBirth,
+                        Gender = member.Gender,
+                        Phone = member.Phone,
+                        Email = member.Email,
+                        PlanName = member.Plan.PlanName,
+                        PlanId = member.Plan.PlanId,
+                        MedicalHistory = member.MedicalHistory,
+                        CurrentMedications = member.CurrentMedications.Select(m => $"{m.Name} - {m.Dosage} {m.Frequency}").ToList()
+                    },
+                    Provider = new ProviderInfo
+                    {
+                        ProviderId = provider.ProviderId,
+                        Name = provider.Name,
+                        NPI = GenerateNPI(provider.ProviderId),
+                        Specialty = provider.Specialty,
+                        Network = provider.Network,
+                        Address = provider.Location.Address,
+                        Phone = "(555) 123-4567"
+                    },
+                    Service = new ServiceInfo
+                    {
+                        ServiceDate = appointment?.ScheduledTime ?? DateTime.Now.AddDays(1),
+                        AppointmentType = appointment?.Type ?? "Follow-up",
+                        Reason = appointment?.Reason ?? "Medical consultation",
+                        DiagnosisCodes = request.IcdCodes.Select(code => new DiagnosisCode
+                        {
+                            Code = code,
+                            Description = GetICDDescription(code),
+                            IsPrimary = code == request.IcdCodes.FirstOrDefault()
+                        }).ToList(),
+                        ProcedureCodes = request.CptCodes.Select(code => new ProcedureCode
+                        {
+                            Code = code,
+                            Description = GetCPTDescription(code),
+                            Quantity = 1
+                        }).ToList(),
+                        ClinicalJustification = request.ClinicalJustification
+                    }
+                };
             }
-
-            // Update with submitted data
-            preCert.Status = "submitted";
-            preCert.Service.DiagnosisCodes = request.IcdCodes.Select(code => new DiagnosisCode
+            else
             {
-                Code = code,
-                Description = GetICDDescription(code),
-                IsPrimary = code == request.IcdCodes.FirstOrDefault()
-            }).ToList();
-            
-            preCert.Service.ProcedureCodes = request.CptCodes.Select(code => new ProcedureCode
-            {
-                Code = code,
-                Description = GetCPTDescription(code),
-                Quantity = 1
-            }).ToList();
-            
-            preCert.Service.ClinicalJustification = request.ClinicalJustification;
+                // Update existing precert
+                preCert.Status = "submitted";
+                preCert.SubmittedDate = DateTime.UtcNow;
+                preCert.Service.DiagnosisCodes = request.IcdCodes.Select(code => new DiagnosisCode
+                {
+                    Code = code,
+                    Description = GetICDDescription(code),
+                    IsPrimary = code == request.IcdCodes.FirstOrDefault()
+                }).ToList();
+                
+                preCert.Service.ProcedureCodes = request.CptCodes.Select(code => new ProcedureCode
+                {
+                    Code = code,
+                    Description = GetCPTDescription(code),
+                    Quantity = 1
+                }).ToList();
+                
+                preCert.Service.ClinicalJustification = request.ClinicalJustification;
+            }
 
             // Save to data store
             _dataStore.AddPreCertification(preCert);
@@ -300,10 +367,27 @@ namespace HealthNavigatorPro.API.Controllers
             var reasonLower = (appointment.Reason + " " + appointment.Specialty).ToLower();
             
             // Extract from clinical notes if available
-            if (appointment.ClinicalNotes != null && !string.IsNullOrEmpty(appointment.ClinicalNotes.Notes))
+            if (appointment.ClinicalNotes != null)
             {
-                var notesLower = appointment.ClinicalNotes.Notes.ToLower();
-                codes.AddRange(ExtractCodesFromText(notesLower));
+                // Use diagnoses from clinical notes if available
+                if (appointment.ClinicalNotes.Diagnoses != null && appointment.ClinicalNotes.Diagnoses.Any())
+                {
+                    foreach (var diagnosis in appointment.ClinicalNotes.Diagnoses)
+                    {
+                        codes.Add(new DiagnosisCode
+                        {
+                            Code = diagnosis.Code,
+                            Description = diagnosis.Description,
+                            IsPrimary = diagnosis.IsPrimary
+                        });
+                    }
+                }
+                else
+                {
+                    // Fallback to extracting from text notes
+                    var notesText = $"{appointment.ClinicalNotes.ChiefComplaint} {appointment.ClinicalNotes.Assessment}".ToLower();
+                    codes.AddRange(ExtractCodesFromText(notesText));
+                }
             }
             
             // Extract from appointment reason and medical history
@@ -415,10 +499,24 @@ namespace HealthNavigatorPro.API.Controllers
                 }
             }
             
-            if (appointment.ClinicalNotes != null && !string.IsNullOrEmpty(appointment.ClinicalNotes.Notes))
+            if (appointment.ClinicalNotes != null)
             {
-                justification.AppendLine("\nClinical Notes:");
-                justification.AppendLine(appointment.ClinicalNotes.Notes);
+                justification.AppendLine("\nClinical Documentation:");
+                
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.ChiefComplaint))
+                {
+                    justification.AppendLine($"Chief Complaint: {appointment.ClinicalNotes.ChiefComplaint}");
+                }
+                
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.Assessment))
+                {
+                    justification.AppendLine($"\nAssessment: {appointment.ClinicalNotes.Assessment}");
+                }
+                
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.Plan))
+                {
+                    justification.AppendLine($"\nTreatment Plan: {appointment.ClinicalNotes.Plan}");
+                }
             }
             
             if (appointment.AICallSummary != null && appointment.AICallSummary.SymptomsIdentified.Any())
@@ -436,9 +534,21 @@ namespace HealthNavigatorPro.API.Controllers
 
         private string ExtractClinicalNotes(Appointment appointment)
         {
-            if (appointment.ClinicalNotes != null && !string.IsNullOrEmpty(appointment.ClinicalNotes.Notes))
+            if (appointment.ClinicalNotes != null)
             {
-                return appointment.ClinicalNotes.Notes;
+                var notes = new System.Text.StringBuilder();
+                
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.ChiefComplaint))
+                    notes.AppendLine($"Chief Complaint: {appointment.ClinicalNotes.ChiefComplaint}");
+                    
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.Assessment))
+                    notes.AppendLine($"Assessment: {appointment.ClinicalNotes.Assessment}");
+                    
+                if (!string.IsNullOrEmpty(appointment.ClinicalNotes.Plan))
+                    notes.AppendLine($"Plan: {appointment.ClinicalNotes.Plan}");
+                
+                if (notes.Length > 0)
+                    return notes.ToString();
             }
             
             return $"Patient scheduled for {appointment.Type} - {appointment.Reason}";
@@ -463,6 +573,9 @@ namespace HealthNavigatorPro.API.Controllers
     public class SubmitPreCertRequest
     {
         public string PreCertId { get; set; } = string.Empty;
+        public string? AppointmentId { get; set; }
+        public string? MemberId { get; set; }
+        public string? ProviderId { get; set; }
         public List<string> IcdCodes { get; set; } = new();
         public List<string> CptCodes { get; set; } = new();
         public string ClinicalJustification { get; set; } = string.Empty;
