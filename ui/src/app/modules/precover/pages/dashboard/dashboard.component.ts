@@ -198,6 +198,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     alert(`Appointment booked with ${appointment.providerName} on ${new Date(appointment.scheduledTime).toLocaleString()}`);
   }
 
+  startSimulation() {
+    // Navigate to monitor with simulation flag
+    this.router.navigate(['/precover/monitor'], { queryParams: { simulate: 'true' } });
+  }
+
   goMonitor() { 
     this.router.navigateByUrl('/precover/monitor'); 
   }

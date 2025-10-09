@@ -1,162 +1,71 @@
 <section class="space-y-6">
-  <!-- Header with greeting -->
-  <div>
-    <div class="text-2xl font-semibold">Provider Dashboard</div>
-    <div class="text-sm text-slate-600 dark:text-slate-400 mt-1">Welcome, {{ providerName }}</div>
+  <!-- Centered Greeting -->
+  <div class="text-center">
+    <div class="text-2xl md:text-3xl font-semibold mb-2">{{ greeting }}, {{ providerName || 'Dr. Provider' }}</div>
+    <div class="text-slate-500 dark:text-slate-300">Ready to help your patients today</div>
   </div>
 
   <!-- Quick Stats -->
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-blue-600">people</mat-icon>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+      <div class="flex items-center gap-4">
+        <mat-icon class="text-blue-600 !text-2xl">people</mat-icon>
         <div>
           <div class="text-2xl font-bold">{{ stats.patientsToday }}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Patients Today</div>
+          <div class="text-sm text-slate-500 dark:text-slate-400">Patients Today</div>
         </div>
       </div>
     </div>
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-amber-600">pending_actions</mat-icon>
-        <div>
-          <div class="text-2xl font-bold">{{ stats.pendingApprovals }}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Pending Approvals</div>
-        </div>
-      </div>
-    </div>
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 cursor-pointer hover:shadow-lg transition" (click)="viewCases()">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-green-600">folder_open</mat-icon>
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6 cursor-pointer hover:shadow-lg transition" (click)="viewCases()">
+      <div class="flex items-center gap-4">
+        <mat-icon class="text-green-600 !text-2xl">folder_open</mat-icon>
         <div>
           <div class="text-2xl font-bold">{{ stats.activeCases }}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Active Cases</div>
-        </div>
-      </div>
-    </div>
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-      <div class="flex items-center gap-3">
-        <mat-icon class="text-red-600">mail</mat-icon>
-        <div>
-          <div class="text-2xl font-bold">{{ stats.messagesUnread }}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Unread Messages</div>
+          <div class="text-sm text-slate-500 dark:text-slate-400">Active Cases</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Upcoming Appointments & Notifications -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <!-- Appointments -->
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow">
-      <div class="p-4 border-b border-slate-200 dark:border-slate-700">
-        <div class="font-semibold text-lg">Today's Appointments</div>
-      </div>
-      <div class="p-4 space-y-3">
-        <!-- Loading State -->
-        <div *ngIf="loading" class="flex items-center justify-center py-8">
-          <mat-icon class="animate-spin !text-3xl text-slate-400">refresh</mat-icon>
-        </div>
-        
-        <!-- Empty State -->
-        <div *ngIf="!loading && upcomingAppointments.length === 0" class="text-center py-8">
-          <mat-icon class="!text-5xl text-slate-300 dark:text-slate-600">event_available</mat-icon>
-          <div class="text-sm text-slate-500 dark:text-slate-400 mt-2">No appointments scheduled for today</div>
-        </div>
-        
-        <!-- Appointments List -->
-        <div *ngFor="let apt of upcomingAppointments" class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/30 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer" (click)="viewPatient(apt.id)">
-          <div class="flex items-center justify-between mb-2">
-            <div class="font-medium">{{ apt.patientName }}</div>
-            <span class="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{{ apt.time }}</span>
-          </div>
-          <div class="text-sm text-slate-600 dark:text-slate-400">{{ apt.type }}</div>
-        </div>
-      </div>
+  <!-- Today's Appointments -->
+  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+      <div class="font-semibold text-lg">Today's Appointments</div>
     </div>
-
-    <!-- Notifications -->
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow">
-      <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-        <div class="font-semibold text-lg">Notifications</div>
-        <span *ngIf="unreadNotifications > 0" class="px-2 py-1 rounded-full bg-red-500 text-white text-xs">{{ unreadNotifications }}</span>
+    <div class="p-4 space-y-3">
+      <!-- Loading State -->
+      <div *ngIf="loading" class="flex items-center justify-center py-8">
+        <mat-icon class="animate-spin !text-3xl text-slate-400">refresh</mat-icon>
       </div>
-      <div class="p-4 space-y-3 max-h-80 overflow-y-auto">
-        <div *ngFor="let notif of notifications" class="p-3 rounded-lg transition cursor-pointer"
-             [ngClass]="notif.read ? 'bg-slate-50 dark:bg-slate-900/20' : 'bg-blue-50 dark:bg-blue-900/20'"
-             (click)="markNotificationRead(notif)">
-          <div class="flex items-start gap-3">
-            <mat-icon [ngClass]="getNotificationColor(notif.type)">{{ getNotificationIcon(notif.type) }}</mat-icon>
-            <div class="flex-1">
-              <div class="font-medium text-sm">{{ notif.title }}</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">{{ notif.message }}</div>
-              <div class="text-xs text-slate-400 mt-1">{{ notif.timestamp }}</div>
-            </div>
-          </div>
+      
+      <!-- Empty State -->
+      <div *ngIf="!loading && upcomingAppointments.length === 0" class="text-center py-8">
+        <mat-icon class="!text-5xl text-slate-300 dark:text-slate-600">event_available</mat-icon>
+        <div class="text-sm text-slate-500 dark:text-slate-400 mt-2">No appointments scheduled for today</div>
+      </div>
+      
+      <!-- Appointments List -->
+      <div *ngFor="let apt of upcomingAppointments" class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/30 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer" (click)="viewPatient(apt.id)">
+        <div class="flex items-center justify-between mb-2">
+          <div class="font-medium">{{ apt.patientName }}</div>
+          <span class="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{{ apt.time }}</span>
         </div>
+        <div class="text-sm text-slate-600 dark:text-slate-400">{{ apt.type }}</div>
       </div>
     </div>
   </div>
 
-  <!-- Consultation Tools Section -->
-  <div class="text-lg font-semibold mt-8">Consultation Tools</div>
-
-  <!-- AI Consultation placeholder -->
-  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-4">
-    <div class="relative">
-      <div class="h-12 w-12 rounded-full bg-tranquil-500 animate-pulse"></div>
-      <div class="absolute inset-0 h-12 w-12 rounded-full border-2 border-tranquil-300 animate-ping"></div>
-    </div>
-    <div class="font-semibold">AI Consultation</div>
-    <span class="flex-1"></span>
-    <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="startAIConsultation()" [disabled]="isAISession">Start AI Consultation</button>
-    <button mat-stroked-button (click)="sendToPrecert()">Send to Precert</button>
-  </div>
-
-  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 flex items-center gap-3">
-    <mat-icon class="text-tranquil-500">mic</mat-icon>
-    <div class="font-semibold text-lg">Consultation Recorder</div>
-    <span class="flex-1"></span>
-    <ng-container *ngIf="supported; else notSupported">
-      <button mat-raised-button color="primary" class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="startRecording()" [disabled]="isRecording">Start</button>
-      <button mat-raised-button color="warn" class="ml-2" (click)="stopRecording()" [disabled]="!isRecording">Stop</button>
-      <button mat-button class="ml-2" (click)="clearTranscript()">Clear</button>
-    </ng-container>
-    <ng-template #notSupported>
-      <span class="text-sm text-amber-600">Browser speech recognition not supported. We'll add backend transcription if needed.</span>
-    </ng-template>
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <!-- Live transcript -->
-    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-      <div class="text-sm text-slate-500 mb-2">Live Transcript</div>
-      <div class="min-h-[160px] whitespace-pre-wrap">
-        {{ transcript }}<span class="opacity-60"> {{ interim }}</span>
+  <!-- Start Intake CTA -->
+  <div class="rounded-xl bg-gradient-to-r from-tranquil-500 to-tranquil-600 shadow-lg p-6 text-white">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xl font-bold mb-2">📞 Patient Intake</div>
+        <div class="text-sm opacity-90">Start an AI-powered intake call to assess new patients</div>
       </div>
-    </div>
-
-    <!-- Actions: AI summary & Precert -->
-    <div class="space-y-4">
-      <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-        <div class="flex items-center gap-2 mb-3">
-          <mat-icon>summarize</mat-icon>
-          <div class="font-semibold">AI Summary</div>
-          <span class="flex-1"></span>
-          <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="generateSummary()">Generate</button>
-        </div>
-        <div class="text-sm whitespace-pre-wrap min-h-[80px]">{{ summary || 'Click Generate to summarize the consultation.' }}</div>
-      </div>
-
-      <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
-        <div class="flex items-center gap-2 mb-3">
-          <mat-icon>assignment</mat-icon>
-          <div class="font-semibold">Precertification</div>
-          <span class="flex-1"></span>
-          <button mat-raised-button color="primary" class="!bg-tranquil-600 hover:!bg-tranquil-700" (click)="generatePrecert()">One-Click Generate</button>
-        </div>
-        <pre class="text-xs overflow-auto max-h-64">{{ precertJson || '{ /* Precert JSON will appear here */ }' }}</pre>
-      </div>
+      <button mat-raised-button class="!bg-white !text-tranquil-600 hover:!bg-tranquil-50" routerLink="/provider/intake">
+        <mat-icon>phone_in_talk</mat-icon>
+        <span class="ml-2">Start Intake</span>
+      </button>
     </div>
   </div>
 </section>

@@ -33,6 +33,14 @@ interface Notification {
   styleUrls: ['./provider-dashboard.component.scss']
 })
 export class ProviderDashboardComponent implements OnInit {
+  // Greeting based on time
+  get greeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
   // Provider info
   providerName = '';
   providerId = '';

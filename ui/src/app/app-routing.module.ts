@@ -17,6 +17,7 @@ import { ProviderCasesComponent } from './pages/provider-cases/provider-cases.co
 import { ProviderPatientDetailsComponent } from './pages/provider-patient-details/provider-patient-details.component';
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
+import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -35,6 +36,7 @@ const routes: Routes = [
   { path: 'autonav/precert', component: PrecertComponent, canActivate: [AuthGuard] },
   // Provider (tools) - Protected routes for providers
   { path: 'provider', component: ProviderDashboardComponent, canActivate: [AuthGuard] },
+  { path: 'provider/intake', component: ProviderIntakeComponent, canActivate: [AuthGuard] },
   { path: 'provider/cases', component: ProviderCasesComponent, canActivate: [AuthGuard] },
   { path: 'provider/patient/:patientId', component: ProviderPatientDetailsComponent, canActivate: [AuthGuard] },
   { path: 'provider/chat/:patientId', component: ProviderChatViewComponent, canActivate: [AuthGuard] },

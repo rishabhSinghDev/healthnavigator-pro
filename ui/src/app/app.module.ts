@@ -22,6 +22,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatMenuModule } from '@angular/material/menu';
 import { AppShellComponent } from './components/app-shell/app-shell.component';
 import { DashboardComponent } from './modules/precover/pages/dashboard/dashboard.component';
 import { MonitorComponent } from './modules/precover/pages/monitor/monitor.component';
@@ -39,6 +42,7 @@ import { ProviderCasesComponent } from './pages/provider-cases/provider-cases.co
 import { ProviderPatientDetailsComponent } from './pages/provider-patient-details/provider-patient-details.component';
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
+import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake.component';
 import { ApiService } from './services/api.service';
 
 @NgModule({
@@ -63,7 +67,8 @@ import { ApiService } from './services/api.service';
     ProviderCasesComponent,
     ProviderPatientDetailsComponent,
     ProviderChatViewComponent,
-    ProviderRecoveryBuilderComponent
+    ProviderRecoveryBuilderComponent,
+    ProviderIntakeComponent
   ],
   imports: [
     BrowserModule,
@@ -84,7 +89,10 @@ import { ApiService } from './services/api.service';
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatSelectModule,
-    MatDialogModule
+    MatDialogModule,
+    MatTooltipModule,
+    MatBadgeModule,
+    MatMenuModule
   ],
   providers: [ApiService],
   bootstrap: [AppComponent]
