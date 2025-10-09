@@ -1,21 +1,35 @@
 <section class="space-y-6">
-  <!-- Header -->
-  <div class="flex items-center justify-between">
-    <div>
-      <div class="text-2xl font-semibold">{{ patient.name }}</div>
-      <div class="text-sm text-slate-500 dark:text-slate-400">Patient ID: {{ patient.id }} | Member ID: {{ patient.memberId }}</div>
-    </div>
-    <button mat-button routerLink="/provider/cases">
-      <mat-icon>arrow_back</mat-icon>
-      <span class="ml-1">Back to Cases</span>
-    </button>
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex items-center justify-center py-12">
+    <mat-icon class="animate-spin !text-4xl">refresh</mat-icon>
+    <span class="ml-3 text-lg">Loading patient data...</span>
   </div>
 
+  <!-- Content (only show when not loading and patient data exists) -->
+  <div *ngIf="!loading && patient">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-2xl font-semibold">{{ patient.name }}</div>
+        <div class="text-sm text-slate-500 dark:text-slate-400">Patient ID: {{ patient.id }} | Member ID: {{ patient.memberId }}</div>
+      </div>
+      <button mat-button routerLink="/provider/cases">
+        <mat-icon>arrow_back</mat-icon>
+        <span class="ml-1">Back to Cases</span>
+      </button>
+    </div>
+
   <!-- Quick Actions -->
-  <div class="flex gap-3">
+  <div class="flex gap-3 flex-wrap">
     <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white" (click)="startChat()">
       <mat-icon>chat</mat-icon>
       <span class="ml-2">Chat with Patient</span>
+    </button>
+    <button mat-raised-button class="!bg-emerald-600 hover:!bg-emerald-700 !text-white" 
+            (click)="createPreCert()" 
+            [disabled]="loading || hasPreCert(appointments[0]?.id || appointments[0]?.appointmentId)">
+      <mat-icon>assignment</mat-icon>
+      <span class="ml-2">{{ hasPreCert(appointments[0]?.id || appointments[0]?.appointmentId) ? 'PreCert Created' : 'Create Pre-Certification' }}</span>
     </button>
     <button mat-raised-button class="!bg-blue-600 hover:!bg-blue-700 !text-white" (click)="createRecoveryPlan()">
       <mat-icon>add_task</mat-icon>
@@ -160,5 +174,72 @@
         <div class="font-semibold">{{ patient.vitalThresholds.spo2Min }}%</div>
       </div>
     </div>
+  </div>
+
+  <!-- Submitted Pre-Certifications -->
+  <div *ngIf="submittedPreCerts.length > 0" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+    <div class="font-semibold text-lg mb-4 flex items-center gap-2">
+      <mat-icon class="text-emerald-600">assignment_turned_in</mat-icon>
+      <span>Submitted Pre-Certifications</span>
+    </div>
+    <div class="space-y-3">
+      <div *ngFor="let preCert of submittedPreCerts" 
+           class="border rounded-lg p-4 hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer transition"
+           (click)="viewPreCert(preCert)">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="font-semibold text-lg">{{ preCert.preCertId }}</div>
+              <span class="px-2 py-1 rounded text-xs font-medium" [ngClass]="getStatusBadgeClass(preCert.status)">
+                {{ preCert.status | titlecase }}
+              </span>
+              <span *ngIf="preCert.approvalProbability" class="px-2 py-1 rounded text-xs font-medium"
+                    [ngClass]="preCert.approvalProbability >= 85 ? 'bg-green-100 text-green-800 dark:bg-green-900/30' : preCert.approvalProbability >= 70 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30' : 'bg-red-100 text-red-800 dark:bg-red-900/30'">
+                {{ preCert.approvalProbability }}% Approval
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+              <div>
+                <span class="text-slate-500 dark:text-slate-400">Service Date:</span>
+                <span class="ml-2 font-medium">{{ preCert.service.serviceDate | date: 'short' }}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 dark:text-slate-400">Provider:</span>
+                <span class="ml-2 font-medium">{{ preCert.provider.name }}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 dark:text-slate-400">Submitted:</span>
+                <span class="ml-2 font-medium">{{ preCert.submittedDate | date: 'short' }}</span>
+              </div>
+            </div>
+            <div class="mt-2 text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Diagnosis Codes:</span>
+              <span class="ml-2">{{ getDiagnosisCodes(preCert) }}</span>
+            </div>
+            <div class="text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Procedure Codes:</span>
+              <span class="ml-2">{{ getProcedureCodes(preCert) }}</span>
+            </div>
+            <div *ngIf="preCert.trackingNumber" class="mt-2 text-xs text-slate-500">
+              Tracking: {{ preCert.trackingNumber }}
+            </div>
+          </div>
+          <mat-icon class="text-slate-400">chevron_right</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="submittedPreCerts.length === 0" class="rounded-xl bg-slate-50 dark:bg-slate-800/30 p-6 text-center">
+    <mat-icon class="text-slate-400 !text-5xl">assignment</mat-icon>
+    <div class="text-slate-500 dark:text-slate-400 mt-2">No pre-certifications submitted yet</div>
+  </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && !patient" class="text-center py-12">
+    <mat-icon class="!text-6xl text-red-500">error_outline</mat-icon>
+    <div class="text-lg mt-4">Patient not found or error loading data</div>
+    <button mat-raised-button class="mt-4" routerLink="/provider/cases">Back to Cases</button>
   </div>
 </section>

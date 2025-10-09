@@ -83,15 +83,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private loadMemberProfile() {
     const memberId = localStorage.getItem('userId') || 'MEM-2024-001';
     
+    console.log('📋 Loading member profile for:', memberId);
+    
     this.apiService.getMemberProfile(memberId).subscribe(
       profile => {
+        console.log('✅ Profile received from backend:', profile);
         if (profile) {
           this.state.memberProfile.set(profile);
           this.state.userName.set(profile.name.split(' ')[0]);
+          console.log('✅ Profile updated in state');
         }
       },
       error => {
-        console.error('Error loading profile:', error);
+        console.error('❌ Error loading profile:', error);
       }
     );
   }

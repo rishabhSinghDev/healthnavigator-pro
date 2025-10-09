@@ -16,6 +16,69 @@ namespace HealthNavigatorPro.API.Controllers
             _dataStore = MockDataStore.Instance;
         }
 
+        // For provider to get patient details - MUST BE BEFORE {memberId} route!
+        [HttpGet("patient/{patientId}")]
+        public IActionResult GetPatientDetails(string patientId)
+        {
+            var member = _dataStore.GetMemberByPatientId(patientId);
+            if (member == null)
+                return NotFound(new { message = "Patient not found" });
+
+            var vitals = _dataStore.GenerateCurrentVitals(member.MemberId);
+            var appointments = _dataStore.GetMemberAppointments(member.MemberId);
+
+            // Calculate age
+            var age = DateTime.Now.Year - member.DateOfBirth.Year;
+            if (DateTime.Now.DayOfYear < member.DateOfBirth.DayOfYear)
+                age--;
+
+            return Ok(new
+            {
+                id = patientId,
+                name = member.Name,
+                dob = member.DateOfBirth.ToString("yyyy-MM-dd"),
+                age,
+                gender = member.Gender,
+                memberId = member.MemberId,
+                planName = member.Plan.PlanName,
+                email = member.Email,
+                phone = member.Phone,
+                medicalHistory = member.MedicalHistory,
+                allergies = member.Allergies,
+                currentMedications = member.CurrentMedications.Select(m => $"{m.Name} {m.Dosage} - {m.Frequency}").ToList(),
+                currentVitals = new
+                {
+                    hr = vitals.HeartRate,
+                    spo2 = vitals.SpO2,
+                    bpSys = vitals.BloodPressureSystolic,
+                    bpDia = vitals.BloodPressureDiastolic,
+                    temperature = vitals.Temperature,
+                    lastUpdated = "Just now"
+                },
+                vitalThresholds = new
+                {
+                    hrMax = member.VitalThresholds.HeartRateMax,
+                    bpSysMax = member.VitalThresholds.BloodPressureSysMax,
+                    bpDiaMax = member.VitalThresholds.BloodPressureDiaMax,
+                    spo2Min = member.VitalThresholds.SpO2Min
+                },
+                // Mock detected issues based on medical history
+                detectedIssues = GenerateDetectedIssues(member.MedicalHistory),
+                appointments = appointments.Select(a => new
+                {
+                    id = a.AppointmentId,
+                    appointmentId = a.AppointmentId,
+                    date = a.ScheduledTime.ToString("yyyy-MM-dd"),
+                    time = a.ScheduledTime.ToString("h:mm tt"),
+                    provider = a.ProviderName,
+                    specialty = a.Specialty,
+                    status = a.Status,
+                    location = a.Location,
+                    reason = a.Reason
+                }).ToList()
+            });
+        }
+
         [HttpGet("{memberId}")]
         public IActionResult GetMember(string memberId)
         {
@@ -23,20 +86,35 @@ namespace HealthNavigatorPro.API.Controllers
             if (member == null)
                 return NotFound();
 
-            // Remove password from response
+            // Return formatted response matching frontend expectations
             return Ok(new
             {
-                member.MemberId,
-                member.Name,
-                member.Email,
-                member.Phone,
-                member.DateOfBirth,
-                member.Gender,
-                member.Plan,
-                member.MedicalHistory,
-                member.Allergies,
-                member.CurrentMedications,
-                member.VitalThresholds
+                memberId = member.MemberId,
+                name = member.Name,
+                email = member.Email,
+                phone = member.Phone,
+                dateOfBirth = member.DateOfBirth,
+                gender = member.Gender,
+                // Flatten plan object
+                planName = member.Plan.PlanName,
+                coverage = member.Plan.Coverage,
+                deductible = member.Plan.Deductible,
+                copayPrimary = member.Plan.CopayPrimary,
+                copaySpecialist = member.Plan.CopaySpecialist,
+                // Keep arrays as-is
+                medicalHistory = member.MedicalHistory,
+                allergies = member.Allergies,
+                currentMedications = member.CurrentMedications,
+                // Flatten vital thresholds
+                vitalThresholds = new
+                {
+                    hrMin = member.VitalThresholds.HeartRateMin,
+                    hrMax = member.VitalThresholds.HeartRateMax,
+                    bpSysMax = member.VitalThresholds.BloodPressureSysMax,
+                    bpDiaMax = member.VitalThresholds.BloodPressureDiaMax,
+                    spo2Min = member.VitalThresholds.SpO2Min,
+                    tempMax = member.VitalThresholds.TemperatureMax
+                }
             });
         }
 
@@ -104,66 +182,95 @@ namespace HealthNavigatorPro.API.Controllers
         [HttpGet("{memberId}/recovery-plan")]
         public IActionResult GetRecoveryPlan(string memberId)
         {
-            // Return mock recovery plan
+            var member = _dataStore.GetMember(memberId);
+            if (member == null)
+                return NotFound();
+
+            // Only MEM-2024-001 (Rishabh) has a recovery plan set by Dr. Priya Patel
+            // Other members are new and don't have recovery plans yet
+            if (memberId == "MEM-2024-001")
+            {
+                return Ok(new
+                {
+                    planId = "PLAN-001",
+                    title = "Knee Rehabilitation Program",
+                    createdBy = "Dr. Priya Patel",
+                    createdByProviderId = "PROV-002",
+                    specialty = "Orthopedics",
+                    startDate = DateTime.Now.AddDays(-14),
+                    durationWeeks = 16,
+                    overallProgress = 45,
+                    milestones = new[]
+                    {
+                        new
+                        {
+                            id = "M1",
+                            title = "Immediate Post-Op Recovery",
+                            status = "completed",
+                            progress = 100
+                        },
+                        new
+                        {
+                            id = "M2",
+                            title = "Early Rehabilitation",
+                            status = "in-progress",
+                            progress = 65
+                        },
+                        new
+                        {
+                            id = "M3",
+                            title = "Strength Building",
+                            status = "pending",
+                            progress = 0
+                        },
+                        new
+                        {
+                            id = "M4",
+                            title = "Return to Activity",
+                            status = "pending",
+                            progress = 0
+                        }
+                    },
+                    actionItems = new[]
+                    {
+                        new
+                        {
+                            id = "A1",
+                            title = "Take prescribed pain medication",
+                            category = "medication",
+                            dueDate = DateTime.Today,
+                            completed = false,
+                            priority = "high"
+                        },
+                        new
+                        {
+                            id = "A2",
+                            title = "Physical therapy exercises",
+                            category = "exercise",
+                            dueDate = DateTime.Today,
+                            completed = false,
+                            priority = "high"
+                        },
+                        new
+                        {
+                            id = "A3",
+                            title = "Follow-up appointment with Dr. Priya Patel",
+                            category = "appointment",
+                            dueDate = DateTime.Today.AddDays(7),
+                            completed = false,
+                            priority = "medium"
+                        }
+                    }
+                });
+            }
+
+            // New members (Priya and Amit) don't have recovery plans yet
             return Ok(new
             {
-                planId = "PLAN-001",
-                title = "Knee Rehabilitation Program",
-                startDate = DateTime.Now.AddDays(-14),
-                durationWeeks = 16,
-                overallProgress = 45,
-                milestones = new[]
-                {
-                    new
-                    {
-                        id = "M1",
-                        title = "Immediate Post-Op Recovery",
-                        status = "completed",
-                        progress = 100
-                    },
-                    new
-                    {
-                        id = "M2",
-                        title = "Early Rehabilitation",
-                        status = "in-progress",
-                        progress = 65
-                    },
-                    new
-                    {
-                        id = "M3",
-                        title = "Strength Building",
-                        status = "pending",
-                        progress = 0
-                    },
-                    new
-                    {
-                        id = "M4",
-                        title = "Return to Activity",
-                        status = "pending",
-                        progress = 0
-                    }
-                },
-                actionItems = new[]
-                {
-                    new
-                    {
-                        id = "A1",
-                        title = "Take prescribed pain medication",
-                        category = "medication",
-                        dueDate = DateTime.Today,
-                        completed = false,
-                        priority = "high"
-                    },
-                    new
-                    {
-                        id = "A2",
-                        title = "Physical therapy exercises",
-                        category = "exercise",
-                        dueDate = DateTime.Today,
-                        completed = false,
-                        priority = "high"
-                    }
-                }
+                planId = (string?)null,
+                title = (string?)null,
+                createdBy = (string?)null,
+                message = "No recovery plan assigned yet. Your provider will create one after your first appointment."
             });
         }
 
@@ -176,6 +283,30 @@ namespace HealthNavigatorPro.API.Controllers
                 itemId,
                 completed = request.Completed
             });
+        }
+
+        private List<string> GenerateDetectedIssues(List<string> medicalHistory)
+        {
+            var issues = new List<string>();
+            
+            foreach (var history in medicalHistory)
+            {
+                if (history.Contains("knee", StringComparison.OrdinalIgnoreCase))
+                {
+                    issues.Add("Elevated inflammation markers in knee joint");
+                    issues.Add("Irregular knee joint mobility patterns detected");
+                }
+                if (history.Contains("hypertension", StringComparison.OrdinalIgnoreCase))
+                {
+                    issues.Add("Blood pressure monitoring recommended");
+                }
+                if (history.Contains("diabetes", StringComparison.OrdinalIgnoreCase))
+                {
+                    issues.Add("Blood glucose monitoring required");
+                }
+            }
+            
+            return issues.Any() ? issues : new List<string> { "No critical issues detected" };
         }
     }
 

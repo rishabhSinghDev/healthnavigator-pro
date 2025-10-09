@@ -33,6 +33,11 @@ interface Notification {
   styleUrls: ['./provider-dashboard.component.scss']
 })
 export class ProviderDashboardComponent implements OnInit {
+  // Provider info
+  providerName = '';
+  providerId = '';
+  specialty = '';
+  
   // Dashboard stats
   stats = {
     patientsToday: 0,
@@ -81,11 +86,16 @@ export class ProviderDashboardComponent implements OnInit {
 
   loadProviderData() {
     this.loading = true;
-    const providerId = localStorage.getItem('userId') || 'PROV-001';
+    this.providerId = localStorage.getItem('userId') || 'PROV-001';
+    this.providerName = localStorage.getItem('userName') || 'Dr. Provider';
+    
+    console.log('👨‍⚕️ Loading provider dashboard for:', this.providerId, this.providerName);
     
     // Load appointments
-    this.apiService.getProviderAppointments(providerId).subscribe(
+    this.apiService.getProviderAppointments(this.providerId).subscribe(
       appointments => {
+        console.log('✅ Provider appointments loaded:', appointments);
+        
         this.upcomingAppointments = appointments
           .filter((a: any) => a.status === 'upcoming' || a.status === 'confirmed')
           .slice(0, 5) // Show only first 5
@@ -100,9 +110,15 @@ export class ProviderDashboardComponent implements OnInit {
             severityScore: a.severityScore
           }));
         
+        console.log('📅 Upcoming appointments:', this.upcomingAppointments);
+        
         // Update stats based on appointments
         this.stats.patientsToday = this.upcomingAppointments.length;
         this.stats.activeCases = appointments.length;
+        this.stats.pendingApprovals = 3; // Mock value
+        this.stats.messagesUnread = 2; // Mock value
+        
+        console.log('📊 Stats updated:', this.stats);
         
         // Generate notifications based on appointments with high severity
         this.generateNotifications(appointments);
@@ -110,18 +126,19 @@ export class ProviderDashboardComponent implements OnInit {
         this.loading = false;
       },
       error => {
-        console.error('Error loading provider data:', error);
+        console.error('❌ Error loading provider data:', error);
         this.loading = false;
-        // Fallback data
-        this.upcomingAppointments = [
-          { id: 'APT-001', patientName: 'Rishabh Singh', time: '10:00 AM', type: 'Follow-up', status: 'upcoming' }
-        ];
+        
+        // Show empty state for no appointments
+        this.upcomingAppointments = [];
         this.stats = {
-          patientsToday: 1,
+          patientsToday: 0,
           pendingApprovals: 3,
-          activeCases: 1,
+          activeCases: 0,
           messagesUnread: 2
         };
+        
+        console.log('ℹ️ No appointments found or error occurred');
       }
     );
   }
@@ -382,6 +399,24 @@ export class ProviderDashboardComponent implements OnInit {
       );
     } else {
       alert('Please generate a pre-certification first by recording clinical notes or generating a summary.');
+    }
+  }
+
+  getNotificationColor(type: string): string {
+    switch(type) {
+      case 'message': return 'text-blue-600';
+      case 'case': return 'text-green-600';
+      case 'alert': return 'text-red-600';
+      default: return 'text-slate-600';
+    }
+  }
+
+  getNotificationIcon(type: string): string {
+    switch(type) {
+      case 'message': return 'email';
+      case 'case': return 'folder';
+      case 'alert': return 'warning';
+      default: return 'notifications';
     }
   }
 }

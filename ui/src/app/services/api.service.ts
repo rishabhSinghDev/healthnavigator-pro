@@ -8,7 +8,7 @@ import { catchError, map } from 'rxjs/operators';
 })
 export class ApiService {
   private baseUrl = 'http://localhost:5000/api';
-  private mockMode = false; // Backend is now ready!
+  private mockMode = false; // Backend is now running with full data flow
 
   constructor(private http: HttpClient) {}
 
@@ -22,7 +22,10 @@ export class ApiService {
 
   // Authentication
   login(username: string, password: string): Observable<any> {
+    console.log('🔐 Login attempt:', { username, mockMode: this.mockMode });
+    
     if (this.mockMode) {
+      console.log('⚠️ Using mock mode - this should be false for backend auth');
       // Mock response for now
       if ((username === 'member123' && password === 'memberpassword') ||
           (username === 'provider123' && password === 'providerpassword')) {
@@ -32,29 +35,26 @@ export class ApiService {
           refreshToken: 'mock-refresh-token',
           role: role,
           userId: role === 'member' ? 'MEM-2024-001' : 'PROV-001',
+          name: role === 'member' ? 'Rishabh Singh' : 'Dr. Rajesh Sharma',
           expiresIn: 3600
         };
-        localStorage.setItem('token', mockResponse.token);
-        localStorage.setItem('userId', mockResponse.userId);
-        localStorage.setItem('userRole', mockResponse.role);
         return of(mockResponse);
       }
       return of(null);
     }
     
+    console.log('✅ Calling backend API:', `${this.baseUrl}/auth/login`);
+    
     return this.http.post(`${this.baseUrl}/auth/login`, { username, password })
       .pipe(
         map(response => {
-          if (response) {
-            localStorage.setItem('token', (response as any).token);
-            localStorage.setItem('userId', (response as any).userId);
-            localStorage.setItem('userRole', (response as any).role);
-          }
+          console.log('✅ Backend response:', response);
           return response;
         }),
         catchError(error => {
-          console.error('Login error:', error);
-          return of(null);
+          console.error('❌ Backend login error:', error);
+          // Don't return null - throw the error so the component can handle it
+          throw error;
         })
       );
   }
@@ -175,6 +175,20 @@ export class ApiService {
   }
 
   // Provider APIs
+  // Intelligent search based on symptoms/query
+  searchProviders(query: string, lat?: number, lng?: number): Observable<any[]> {
+    let params = `query=${encodeURIComponent(query)}`;
+    if (lat !== undefined && lng !== undefined) {
+      params += `&lat=${lat}&lng=${lng}`;
+    }
+    
+    const url = `${this.baseUrl}/providers?${params}`;
+    console.log('🌐 API Call:', url);
+    console.log('Search query:', query);
+    
+    return this.http.get<any[]>(url, { headers: this.getHeaders() });
+  }
+
   getProviders(specialty?: string, lat?: number, lng?: number): Observable<any[]> {
     if (this.mockMode) {
       const providers = [
@@ -387,7 +401,82 @@ export class ApiService {
     );
   }
 
+  // Patient details API (for providers)
+  getPatientDetails(patientId: string): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/members/patient/${patientId}`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  // Pre-certifications for a member
+  getMemberPreCerts(memberId: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.baseUrl}/precert/member/${memberId}`,
+      { headers: this.getHeaders() }
+    );
+  }
+
   // Pre-certification APIs
+  getPreCertDataFromAppointment(appointmentId: string): Observable<any> {
+    if (this.mockMode) {
+      return of({
+        preCertId: `PRECERT-${Date.now()}`,
+        appointmentId,
+        patient: {
+          memberId: 'MEM-2024-001',
+          name: 'Rishabh Singh',
+          dateOfBirth: '1985-03-15',
+          gender: 'Male',
+          phone: '+91-9876543210',
+          email: 'rishabh.singh@example.com',
+          planName: 'Premium Health Plus',
+          planId: 'PLAN-PREMIUM-001',
+          medicalHistory: [
+            'Hypertension (diagnosed 2020)',
+            'Type 2 Diabetes (managed)',
+            'Previous knee injury (2019)'
+          ],
+          currentMedications: [
+            'Lisinopril - 10mg Once daily',
+            'Metformin - 500mg Twice daily'
+          ]
+        },
+        provider: {
+          providerId: 'PROV-002',
+          name: 'Dr. Priya Patel',
+          npi: '1234567890',
+          specialty: 'Orthopedics',
+          network: 'in-network',
+          address: 'Max Hospital, Sector 19, Noida',
+          phone: '(555) 123-4567'
+        },
+        service: {
+          serviceDate: new Date(Date.now() + 86400000).toISOString(),
+          appointmentType: 'Follow-up',
+          reason: 'Knee pain follow-up',
+          diagnosisCodes: [
+            { code: 'M25.561', description: 'Pain in right knee', isPrimary: true },
+            { code: 'I10', description: 'Essential (primary) hypertension', isPrimary: false }
+          ],
+          procedureCodes: [
+            { code: '99213', description: 'Office/outpatient visit, established patient, low complexity', quantity: 1 },
+            { code: '97110', description: 'Therapeutic exercises', quantity: 1 }
+          ],
+          clinicalNotes: 'Patient scheduled for Follow-up - Knee pain follow-up',
+          clinicalJustification: 'Patient presents for Follow-up appointment.\nChief Complaint: Knee pain follow-up\n\nRelevant Medical History:\n- Hypertension (diagnosed 2020)\n- Type 2 Diabetes (managed)\n- Previous knee injury (2019)'
+        },
+        status: 'draft',
+        createdDate: new Date()
+      });
+    }
+    
+    return this.http.get(
+      `${this.baseUrl}/precert/appointment/${appointmentId}`,
+      { headers: this.getHeaders() }
+    );
+  }
+
   submitPreCert(preCertData: any): Observable<any> {
     if (this.mockMode) {
       return of({

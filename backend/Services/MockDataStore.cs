@@ -13,6 +13,7 @@ namespace HealthNavigatorPro.API.Services
         private readonly List<VitalsSample> _vitalsHistory;
         private readonly Dictionary<string, List<string>> _icdToCptMappings;
         private readonly Dictionary<string, AICallScript> _aiCallScripts;
+        private readonly List<PreCertification> _preCertifications;
 
         private MockDataStore()
         {
@@ -22,6 +23,7 @@ namespace HealthNavigatorPro.API.Services
             _vitalsHistory = new List<VitalsSample>();
             _icdToCptMappings = InitializeMedicalCodeMappings();
             _aiCallScripts = InitializeAIScripts();
+            _preCertifications = new List<PreCertification>();
         }
 
         public static MockDataStore Instance
@@ -43,11 +45,12 @@ namespace HealthNavigatorPro.API.Services
         {
             return new List<Member>
             {
+                // Member 1: Rishabh Singh - Existing patient with multiple conditions
                 new Member
                 {
                     MemberId = "MEM-2024-001",
-                    Username = "member123",
-                    Password = "memberpassword",
+                    Username = "rishabh",
+                    Password = "member123",
                     Name = "Rishabh Singh",
                     Email = "rishabh.singh@example.com",
                     Phone = "+91-9876543210",
@@ -96,6 +99,126 @@ namespace HealthNavigatorPro.API.Services
                         SpO2Min = 94,
                         TemperatureMax = 99.5f
                     }
+                },
+                
+                // Member 2: Priya Sharma - Young professional with minor health issues
+                new Member
+                {
+                    MemberId = "MEM-2024-002",
+                    Username = "priya",
+                    Password = "member123",
+                    Name = "Priya Sharma",
+                    Email = "priya.sharma@example.com",
+                    Phone = "+91-9876543211",
+                    DateOfBirth = new DateTime(1992, 7, 22),
+                    Gender = "Female",
+                    Plan = new InsurancePlan
+                    {
+                        PlanId = "PLAN-STANDARD-001",
+                        PlanName = "Standard Health",
+                        Coverage = "$250,000 Annual Maximum",
+                        Deductible = "$2,500 / $5,000 Family",
+                        CopayPrimary = "$30",
+                        CopaySpecialist = "$50"
+                    },
+                    MedicalHistory = new List<string>
+                    {
+                        "Migraine headaches",
+                        "PCOS (diagnosed 2021)",
+                        "Anxiety disorder (mild)"
+                    },
+                    Allergies = new List<string> { "Dust mites", "Shellfish" },
+                    CurrentMedications = new List<Medication>
+                    {
+                        new Medication
+                        {
+                            Name = "Sumatriptan",
+                            Dosage = "50mg",
+                            Frequency = "As needed for migraines"
+                        },
+                        new Medication
+                        {
+                            Name = "Birth Control",
+                            Dosage = "Daily",
+                            Frequency = "Once daily"
+                        }
+                    },
+                    VitalThresholds = new VitalThresholds
+                    {
+                        HeartRateMin = 55,
+                        HeartRateMax = 95,
+                        BloodPressureSysMax = 125,
+                        BloodPressureDiaMax = 80,
+                        SpO2Min = 96,
+                        TemperatureMax = 99.0f
+                    }
+                },
+                
+                // Member 3: Amit Kumar - Senior citizen with chronic conditions
+                new Member
+                {
+                    MemberId = "MEM-2024-003",
+                    Username = "amit",
+                    Password = "member123",
+                    Name = "Amit Kumar",
+                    Email = "amit.kumar@example.com",
+                    Phone = "+91-9876543212",
+                    DateOfBirth = new DateTime(1958, 11, 5),
+                    Gender = "Male",
+                    Plan = new InsurancePlan
+                    {
+                        PlanId = "PLAN-GOLD-001",
+                        PlanName = "Gold Senior Care",
+                        Coverage = "$750,000 Annual Maximum",
+                        Deductible = "$1,000 / $2,000 Family",
+                        CopayPrimary = "$15",
+                        CopaySpecialist = "$30"
+                    },
+                    MedicalHistory = new List<string>
+                    {
+                        "Coronary artery disease",
+                        "Type 2 Diabetes (15 years)",
+                        "Hypertension (10 years)",
+                        "Arthritis",
+                        "Cataract surgery (2022)"
+                    },
+                    Allergies = new List<string> { "Aspirin", "Latex" },
+                    CurrentMedications = new List<Medication>
+                    {
+                        new Medication
+                        {
+                            Name = "Metformin",
+                            Dosage = "500mg",
+                            Frequency = "Twice daily"
+                        },
+                        new Medication
+                        {
+                            Name = "Atorvastatin",
+                            Dosage = "40mg",
+                            Frequency = "Once daily at bedtime"
+                        },
+                        new Medication
+                        {
+                            Name = "Amlodipine",
+                            Dosage = "5mg",
+                            Frequency = "Once daily"
+                        },
+                        new Medication
+                        {
+                            Name = "Aspirin",
+                            Dosage = "81mg",
+                            Frequency = "Once daily"
+                        }
+                    },
+                    VitalThresholds = new VitalThresholds
+                    {
+                        HeartRateMin = 55,
+                        HeartRateMax = 85,
+                        BloodPressureSysMax = 140,
+                        BloodPressureDiaMax = 90,
+                        SpO2Min = 94,
+                        TemperatureMax = 99.5f
+                    }
                 }
             };
         }
@@ -104,11 +227,12 @@ namespace HealthNavigatorPro.API.Services
         {
             return new List<Provider>
             {
+                // Provider 1: Cardiology - for chest pain, heart issues
                 new Provider
                 {
                     ProviderId = "PROV-001",
-                    Username = "provider123",
-                    Password = "providerpassword",
+                    Username = "rajesh",
+                    Password = "doctor123",
                     Name = "Dr. Rajesh Sharma",
                     Specialty = "Cardiology",
                     Qualifications = new List<string> { "MD", "DM Cardiology", "FACC" },
@@ -125,11 +249,14 @@ namespace HealthNavigatorPro.API.Services
                     Network = "in-network",
                     ConsultationFee = 1500,
                     Languages = new List<string> { "English", "Hindi" },
-                    Availability = GenerateAvailability()
+                    Availability = GenerateDynamicAvailability()
                 },
+                // Provider 2: Orthopedics - for joint pain, bone issues
                 new Provider
                 {
                     ProviderId = "PROV-002",
+                    Username = "priyapatel",
+                    Password = "doctor123",
                     Name = "Dr. Priya Patel",
                     Specialty = "Orthopedics",
                     Qualifications = new List<string> { "MS Orthopedics", "Fellowship in Joint Replacement" },
@@ -145,14 +272,16 @@ namespace HealthNavigatorPro.API.Services
                     ReviewCount = 189,
                     Network = "in-network",
                     ConsultationFee = 1200,
-                    Languages = new List<string> { "English", "Hindi", "Gujarati" }
+                    Languages = new List<string> { "English", "Hindi", "Gujarati" },
+                    Availability = GenerateDynamicAvailability()
                 },
+                // Internal Medicine / General Physician - for fever, general illness
                 new Provider
                 {
                     ProviderId = "PROV-003",
                     Name = "Dr. Amit Kumar",
                     Specialty = "Internal Medicine",
-                    Qualifications = new List<string> { "MD Internal Medicine" },
+                    Qualifications = new List<string> { "MD Internal Medicine", "MRCP" },
                     YearsOfExperience = 10,
                     Location = new Location
                     {
@@ -164,8 +293,11 @@ namespace HealthNavigatorPro.API.Services
                     Rating = 4.7f,
                     ReviewCount = 156,
                     Network = "in-network",
-                    ConsultationFee = 1000
+                    ConsultationFee = 1000,
+                    Languages = new List<string> { "English", "Hindi" },
+                    Availability = GenerateDynamicAvailability()
                 },
+                // Dermatology - for skin issues, rash
                 new Provider
                 {
                     ProviderId = "PROV-004",
@@ -183,8 +315,11 @@ namespace HealthNavigatorPro.API.Services
                     Rating = 4.5f,
                     ReviewCount = 98,
                     Network = "out-of-network",
-                    ConsultationFee = 2000
+                    ConsultationFee = 2000,
+                    Languages = new List<string> { "English", "Hindi" },
+                    Availability = GenerateDynamicAvailability()
                 },
+                // ENT - for throat pain, ear issues, cough
                 new Provider
                 {
                     ProviderId = "PROV-005",
@@ -202,7 +337,119 @@ namespace HealthNavigatorPro.API.Services
                     Rating = 4.4f,
                     ReviewCount = 134,
                     Network = "in-network",
-                    ConsultationFee = 1100
+                    ConsultationFee = 1100,
+                    Languages = new List<string> { "English", "Hindi", "Urdu" },
+                    Availability = GenerateDynamicAvailability()
+                },
+                // Pulmonology - for breathing issues, cough, asthma
+                new Provider
+                {
+                    ProviderId = "PROV-006",
+                    Name = "Dr. Neha Gupta",
+                    Specialty = "Pulmonology",
+                    Qualifications = new List<string> { "MD Pulmonology", "FCCP" },
+                    YearsOfExperience = 11,
+                    Location = new Location
+                    {
+                        Lat = 28.5380,
+                        Lng = 77.3890,
+                        Address = "Yatharth Hospital, Sector 110, Noida",
+                        Distance = 3.5
+                    },
+                    Rating = 4.6f,
+                    ReviewCount = 112,
+                    Network = "in-network",
+                    ConsultationFee = 1300,
+                    Languages = new List<string> { "English", "Hindi" },
+                    Availability = GenerateDynamicAvailability()
+                },
+                // Gastroenterology - for stomach pain, digestion issues
+                new Provider
+                {
+                    ProviderId = "PROV-007",
+                    Name = "Dr. Vikram Singh",
+                    Specialty = "Gastroenterology",
+                    Qualifications = new List<string> { "MD", "DM Gastroenterology" },
+                    YearsOfExperience = 13,
+                    Location = new Location
+                    {
+                        Lat = 28.5420,
+                        Lng = 77.3920,
+                        Address = "Jaypee Hospital, Sector 128, Noida",
+                        Distance = 4.8
+                    },
+                    Rating = 4.7f,
+                    ReviewCount = 178,
+                    Network = "out-of-network",
+                    ConsultationFee = 1800,
+                    Languages = new List<string> { "English", "Hindi", "Punjabi" },
+                    Availability = GenerateDynamicAvailability()
+                },
+                // Neurology - for headache, migraine, dizziness
+                new Provider
+                {
+                    ProviderId = "PROV-008",
+                    Name = "Dr. Ananya Reddy",
+                    Specialty = "Neurology",
+                    Qualifications = new List<string> { "MD Neurology", "FAAN" },
+                    YearsOfExperience = 16,
+                    Location = new Location
+                    {
+                        Lat = 28.5280,
+                        Lng = 77.3780,
+                        Address = "Kailash Hospital, Sector 27, Noida",
+                        Distance = 3.8
+                    },
+                    Rating = 4.9f,
+                    ReviewCount = 203,
+                    Network = "in-network",
+                    ConsultationFee = 1600,
+                    Languages = new List<string> { "English", "Hindi", "Telugu" },
+                    Availability = GenerateDynamicAvailability()
+                },
+                // Pediatrics - for children's issues
+                new Provider
+                {
+                    ProviderId = "PROV-009",
+                    Name = "Dr. Ritu Malhotra",
+                    Specialty = "Pediatrics",
+                    Qualifications = new List<string> { "MD Pediatrics", "Fellowship in Neonatology" },
+                    YearsOfExperience = 9,
+                    Location = new Location
+                    {
+                        Lat = 28.5330,
+                        Lng = 77.3830,
+                        Address = "Cloudnine Hospital, Sector 51, Noida",
+                        Distance = 2.9
+                    },
+                    Rating = 4.8f,
+                    ReviewCount = 221,
+                    Network = "in-network",
+                    ConsultationFee = 1100,
+                    Languages = new List<string> { "English", "Hindi" },
+                    Availability = GenerateDynamicAvailability()
+                },
+                // General Physician - for general issues, fever, cold
+                new Provider
+                {
+                    ProviderId = "PROV-010",
+                    Name = "Dr. Suresh Verma",
+                    Specialty = "General Physician",
+                    Qualifications = new List<string> { "MBBS", "MD General Medicine" },
+                    YearsOfExperience = 18,
+                    Location = new Location
+                    {
+                        Lat = 28.5310,
+                        Lng = 77.3810,
+                        Address = "Prakash Hospital, Sector 30, Noida",
+                        Distance = 2.2
+                    },
+                    Rating = 4.5f,
+                    ReviewCount = 287,
+                    Network = "in-network",
+                    ConsultationFee = 800,
+                    Languages = new List<string> { "English", "Hindi" },
+                    Availability = GenerateDynamicAvailability()
                 }
             };
         }
@@ -228,47 +475,50 @@ namespace HealthNavigatorPro.API.Services
             };
         }
 
-        private List<TimeSlot> GenerateAvailability()
+        private List<TimeSlot> GenerateDynamicAvailability()
         {
             var slots = new List<TimeSlot>();
-            var random = new Random();
             var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
 
-            for (int day = 0; day < 7; day++)
+            // 4 slots for today
+            var todayTimes = new[]
             {
-                var date = today.AddDays(day);
+                new TimeSpan(10, 0, 0),  // 10:00 AM
+                new TimeSpan(11, 30, 0),  // 11:30 AM
+                new TimeSpan(15, 0, 0),  // 3:00 PM
+                new TimeSpan(16, 30, 0)   // 4:30 PM
+            };
 
-                // Morning slots (9 AM - 12 PM)
-                for (int hour = 9; hour < 12; hour++)
+            foreach (var time in todayTimes)
+            {
+                slots.Add(new TimeSlot
                 {
-                    slots.Add(new TimeSlot
-                    {
-                        Date = date,
-                        StartTime = new TimeSpan(hour, 0, 0),
-                        EndTime = new TimeSpan(hour, 30, 0),
-                        IsAvailable = random.Next(0, 10) > 3
-                    });
+                    Date = today,
+                    StartTime = time,
+                    EndTime = time.Add(TimeSpan.FromMinutes(30)),
+                    IsAvailable = true
+                });
+            }
 
-                    slots.Add(new TimeSlot
-                    {
-                        Date = date,
-                        StartTime = new TimeSpan(hour, 30, 0),
-                        EndTime = new TimeSpan(hour + 1, 0, 0),
-                        IsAvailable = random.Next(0, 10) > 3
-                    });
-                }
+            // 4 slots for tomorrow
+            var tomorrowTimes = new[]
+            {
+                new TimeSpan(9, 0, 0),   // 9:00 AM
+                new TimeSpan(10, 30, 0),  // 10:30 AM
+                new TimeSpan(14, 0, 0),  // 2:00 PM
+                new TimeSpan(15, 30, 0)   // 3:30 PM
+            };
 
-                // Evening slots (3 PM - 6 PM)
-                for (int hour = 15; hour < 18; hour++)
+            foreach (var time in tomorrowTimes)
+            {
+                slots.Add(new TimeSlot
                 {
-                    slots.Add(new TimeSlot
-                    {
-                        Date = date,
-                        StartTime = new TimeSpan(hour, 0, 0),
-                        EndTime = new TimeSpan(hour, 30, 0),
-                        IsAvailable = random.Next(0, 10) > 4
-                    });
-                }
+                    Date = tomorrow,
+                    StartTime = time,
+                    EndTime = time.Add(TimeSpan.FromMinutes(30)),
+                    IsAvailable = true
+                });
             }
 
             return slots;
@@ -374,6 +624,142 @@ namespace HealthNavigatorPro.API.Services
 
         public AICallScript? GetAIScript(string anomalyType) => _aiCallScripts.GetValueOrDefault(anomalyType);
         public Dictionary<string, List<string>> GetMedicalCodeMappings() => _icdToCptMappings;
+        
+        // Intelligent provider search based on symptoms/conditions
+        public List<string> GetRecommendedSpecialties(string searchQuery)
+        {
+            if (string.IsNullOrEmpty(searchQuery))
+                return new List<string>();
+
+            var query = searchQuery.ToLower();
+            var specialties = new List<string>();
+
+            // Cardiology
+            if (query.Contains("chest pain") || query.Contains("heart") || query.Contains("cardiac") || 
+                query.Contains("chest") || query.Contains("palpitation") || query.Contains("angina"))
+            {
+                specialties.Add("Cardiology");
+            }
+
+            // ENT
+            if (query.Contains("throat") || query.Contains("ear") || query.Contains("nose") || 
+                query.Contains("sinus") || query.Contains("tonsil") || query.Contains("hearing"))
+            {
+                specialties.Add("ENT");
+            }
+
+            // Pulmonology
+            if (query.Contains("breathing") || query.Contains("cough") || query.Contains("asthma") || 
+                query.Contains("lung") || query.Contains("respiratory") || query.Contains("shortness of breath"))
+            {
+                specialties.Add("Pulmonology");
+            }
+
+            // Gastroenterology
+            if (query.Contains("stomach") || query.Contains("abdomen") || query.Contains("digestion") || 
+                query.Contains("nausea") || query.Contains("diarrhea") || query.Contains("constipation") ||
+                query.Contains("stomach pain") || query.Contains("belly"))
+            {
+                specialties.Add("Gastroenterology");
+            }
+
+            // Neurology
+            if (query.Contains("headache") || query.Contains("migraine") || query.Contains("dizz") || 
+                query.Contains("seizure") || query.Contains("numbness") || query.Contains("head"))
+            {
+                specialties.Add("Neurology");
+            }
+
+            // Orthopedics
+            if (query.Contains("knee") || query.Contains("joint") || query.Contains("bone") || 
+                query.Contains("fracture") || query.Contains("arthritis") || query.Contains("back pain") ||
+                query.Contains("neck pain") || query.Contains("shoulder") || query.Contains("hip"))
+            {
+                specialties.Add("Orthopedics");
+            }
+
+            // Dermatology
+            if (query.Contains("skin") || query.Contains("rash") || query.Contains("acne") || 
+                query.Contains("itch") || query.Contains("allergy") || query.Contains("hair") || query.Contains("nail"))
+            {
+                specialties.Add("Dermatology");
+            }
+
+            // Pediatrics
+            if (query.Contains("child") || query.Contains("baby") || query.Contains("infant") || 
+                query.Contains("pediatric") || query.Contains("kid"))
+            {
+                specialties.Add("Pediatrics");
+            }
+
+            // General Physician / Internal Medicine for fever, cold, flu, general illness
+            if (query.Contains("fever") || query.Contains("cold") || query.Contains("flu") || 
+                query.Contains("tired") || query.Contains("fatigue") || query.Contains("weakness") ||
+                query.Contains("general") || query.Contains("checkup") || query.Contains("sick"))
+            {
+                specialties.Add("General Physician");
+                specialties.Add("Internal Medicine");
+            }
+
+            // If no specific match, suggest general physician
+            if (specialties.Count == 0)
+            {
+                specialties.Add("General Physician");
+                specialties.Add("Internal Medicine");
+            }
+
+            return specialties;
+        }
+        
+        // PreCertification methods
+        public List<PreCertification> GetPreCertifications(string? memberId = null)
+        {
+            if (string.IsNullOrEmpty(memberId))
+                return _preCertifications;
+            return _preCertifications.Where(pc => pc.MemberId == memberId).ToList();
+        }
+        
+        public PreCertification? GetPreCertification(string preCertId) => _preCertifications.FirstOrDefault(pc => pc.PreCertId == preCertId);
+        
+        public PreCertification AddPreCertification(PreCertification preCert)
+        {
+            _preCertifications.Add(preCert);
+            return preCert;
+        }
+        
+        public PreCertification UpdatePreCertificationStatus(string preCertId, string status)
+        {
+            var preCert = GetPreCertification(preCertId);
+            if (preCert != null)
+            {
+                preCert.Status = status;
+            }
+            return preCert!;
+        }
+        
+        // Get patient details by patient ID (for provider view)
+        public Member? GetMemberByPatientId(string patientId)
+        {
+            // PatientId format: PAT-xxx maps to MEM-2024-xxx
+            // PAT-001 → MEM-2024-001
+            string memberId;
+            if (patientId.StartsWith("PAT-"))
+            {
+                var idNumber = patientId.Replace("PAT-", "");
+                memberId = $"MEM-2024-{idNumber}";
+            }
+            else if (patientId.StartsWith("MEM-"))
+            {
+                // Already in member format
+                memberId = patientId;
+            }
+            else
+            {
+                memberId = patientId;
+            }
+            
+            return GetMember(memberId);
+        }
     }
 
     public class AICallScript

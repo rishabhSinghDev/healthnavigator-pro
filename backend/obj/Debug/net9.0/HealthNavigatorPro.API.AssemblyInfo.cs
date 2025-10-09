@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HealthNavigatorPro.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f2187115a30ab67ebfff53c407f6330225d916ac")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+345c1c82a5d7bcac7f4fc6523f6998b88ab22513")]
 [assembly: System.Reflection.AssemblyProductAttribute("HealthNavigatorPro.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HealthNavigatorPro.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -22,6 +22,7 @@ export class SearchComponent implements AfterViewInit, OnDestroy, OnInit {
   lastQuery = '';
   showResults = false; // Hide map/list until user submits query
   skipChatbot = false; // Skip chatbot if coming from direct link
+  useIntelligentSearch = false; // Flag to use intelligent search instead of specialty
 
   providers: any[] = []; // Will be loaded from API
   loading = false;
@@ -74,10 +75,19 @@ export class SearchComponent implements AfterViewInit, OnDestroy, OnInit {
     this.map?.remove();
   }
 
-  loadProviders(specialty?: string | null) {
+  loadProviders(specialty?: string | null, query?: string | null) {
     this.loading = true;
-    this.apiService.getProviders(specialty || undefined, this.center.lat, this.center.lng).subscribe(
+    const searchTerm = query || specialty || '';
+    console.log('🔍 Searching with:', searchTerm);
+    console.log('Query param:', query);
+    console.log('Specialty param:', specialty);
+    
+    // Use intelligent search if query is provided, otherwise use specialty
+    this.apiService.searchProviders(searchTerm, this.center.lat, this.center.lng).subscribe(
       providers => {
+        console.log('✅ Received providers:', providers);
+        console.log('Total count:', providers.length);
+        
         this.providers = providers.map(p => ({
           ...p,
           // Map backend response to component format
@@ -94,57 +104,115 @@ export class SearchComponent implements AfterViewInit, OnDestroy, OnInit {
         }
       },
       error => {
-        console.error('Error loading providers:', error);
+        console.error('❌ Error loading providers:', error);
         this.loading = false;
-        // Fallback to hardcoded data if API fails
-        this.providers = [
-          { name: 'Dr. Rajesh Sharma', specialty: 'Cardiology', lat: 28.5355, lng: 77.3910, rating: 4.8, network: 'in-network', distance: 2.5 },
-          { name: 'Dr. Priya Patel', specialty: 'Orthopedics', lat: 28.5400, lng: 77.3950, rating: 4.6, network: 'in-network', distance: 3.2 },
-          { name: 'Dr. Amit Kumar', specialty: 'Internal Medicine', lat: 28.5300, lng: 77.3850, rating: 4.7, network: 'in-network', distance: 4.1 },
-          { name: 'Dr. Sarah Johnson', specialty: 'Dermatology', lat: 28.5450, lng: 77.4000, rating: 4.5, network: 'out-of-network', distance: 2.8 },
-          { name: 'Dr. Mohammed Ali', specialty: 'ENT', lat: 28.5250, lng: 77.3800, rating: 4.4, network: 'in-network', distance: 5.5 }
-        ];
+        alert('Error loading providers. Please ensure backend is running on port 5000.');
+        this.providers = [];
       }
     );
   }
 
   onSpecialty(spec: string) {
+    console.log('📍 onSpecialty called:', spec);
+    console.log('   useIntelligentSearch flag:', this.useIntelligentSearch);
+    console.log('   lastQuery:', this.lastQuery);
+    
     this.selectedSpecialty = spec;
-    this.showResults = true;
     
-    // Load providers for this specialty
-    this.loadProviders(spec);
+    // COMPLETELY SKIP if we're using intelligent search
+    if (this.useIntelligentSearch) {
+      console.log('   ⏭️ Skipping specialty search - using intelligent search instead');
+      return;
+    }
     
-    // Initialize map on first query
-    if (!this.map) {
-      setTimeout(() => {
-        this.initMap();
+    // Only use specialty if no query text
+    if (!this.lastQuery) {
+      console.log('   ✅ Using specialty-based search');
+      this.showResults = true;
+      this.loadProviders(spec);
+      
+      // Initialize map on first query
+      if (!this.map) {
+        setTimeout(() => {
+          this.initMap();
+          this.refreshMarkers();
+        }, 100);
+      } else {
         this.refreshMarkers();
-      }, 100);
+      }
     } else {
-      this.refreshMarkers();
+      console.log('   ⏭️ Skipping - lastQuery already set');
     }
   }
 
   onQueryText(q: string) {
+    console.log('💬 onQueryText called:', q);
+    
     this.lastQuery = q;
+    this.useIntelligentSearch = true; // Set flag FIRST to block specialty search
+    
+    // Trigger intelligent search based on query text
+    if (q && q.trim().length > 0) {
+      console.log('   ✅ Starting intelligent search');
+      this.showResults = true;
+      this.loadProviders(null, q);
+      
+      // Initialize map on first query
+      if (!this.map) {
+        setTimeout(() => {
+          this.initMap();
+          this.refreshMarkers();
+        }, 100);
+      } else {
+        this.refreshMarkers();
+      }
+    }
   }
 
   selectedProvider: any = null;
   showCalendar = false;
-  availableSlots = [
-    { date: new Date().toISOString().split('T')[0], time: '09:00 AM', available: true },
-    { date: new Date().toISOString().split('T')[0], time: '10:00 AM', available: true },
-    { date: new Date().toISOString().split('T')[0], time: '11:00 AM', available: false },
-    { date: new Date().toISOString().split('T')[0], time: '02:00 PM', available: true },
-    { date: new Date(Date.now() + 86400000).toISOString().split('T')[0], time: '09:00 AM', available: true },
-    { date: new Date(Date.now() + 86400000).toISOString().split('T')[0], time: '10:00 AM', available: true },
-    { date: new Date(Date.now() + 86400000).toISOString().split('T')[0], time: '03:00 PM', available: true },
-    { date: new Date(Date.now() + 86400000).toISOString().split('T')[0], time: '04:00 PM', available: true },
-  ];
+  availableSlots: any[] = [];
 
   openCalendar(provider: any) {
     this.selectedProvider = provider;
+    
+    // Convert provider's availability to slot format
+    if (provider.availability && provider.availability.length > 0) {
+      this.availableSlots = provider.availability.map((slot: any) => {
+        const slotDate = new Date(slot.date);
+        const hours = Math.floor(slot.startTime.hours || slot.startTime.split(':')[0]);
+        const minutes = slot.startTime.minutes || parseInt(slot.startTime.split(':')[1]) || 0;
+        
+        // Format time as AM/PM
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        const displayHours = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
+        const timeStr = `${displayHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+        
+        return {
+          date: slotDate.toISOString().split('T')[0],
+          displayDate: slotDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+          time: timeStr,
+          available: slot.isAvailable
+        };
+      });
+    } else {
+      // Fallback: Generate today and tomorrow slots
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      this.availableSlots = [
+        { date: today.toISOString().split('T')[0], displayDate: today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '10:00 AM', available: true },
+        { date: today.toISOString().split('T')[0], displayDate: today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '11:30 AM', available: true },
+        { date: today.toISOString().split('T')[0], displayDate: today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '03:00 PM', available: true },
+        { date: today.toISOString().split('T')[0], displayDate: today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '04:30 PM', available: true },
+        { date: tomorrow.toISOString().split('T')[0], displayDate: tomorrow.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '09:00 AM', available: true },
+        { date: tomorrow.toISOString().split('T')[0], displayDate: tomorrow.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '10:30 AM', available: true },
+        { date: tomorrow.toISOString().split('T')[0], displayDate: tomorrow.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '02:00 PM', available: true },
+        { date: tomorrow.toISOString().split('T')[0], displayDate: tomorrow.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), time: '03:30 PM', available: true },
+      ];
+    }
+    
     this.showCalendar = true;
   }
 

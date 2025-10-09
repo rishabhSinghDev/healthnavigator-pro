@@ -1,13 +1,30 @@
 <section class="space-y-6">
   <div class="flex items-center justify-between">
-    <div class="text-2xl font-semibold">Pending Cases</div>
+    <div>
+      <div class="text-2xl font-semibold">My Cases</div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">{{ providerName }}</div>
+    </div>
     <button mat-button routerLink="/provider">
       <mat-icon>arrow_back</mat-icon>
       <span class="ml-1">Back to Dashboard</span>
     </button>
   </div>
 
-  <div class="space-y-4">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex items-center justify-center py-12">
+    <mat-icon class="animate-spin !text-4xl">refresh</mat-icon>
+    <span class="ml-3 text-lg">Loading cases...</span>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && cases.length === 0" class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+    <mat-icon class="!text-6xl text-slate-400">folder_open</mat-icon>
+    <div class="text-lg mt-4 text-slate-600 dark:text-slate-400">No cases assigned yet</div>
+    <div class="text-sm text-slate-500 mt-2">Cases will appear here when patients book appointments with you</div>
+  </div>
+
+  <!-- Cases List -->
+  <div *ngIf="!loading && cases.length > 0" class="space-y-4">
     <div *ngFor="let case of cases" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4 hover:shadow-lg transition cursor-pointer" (click)="viewPatientDetails(case.patientId)">
       <div class="flex items-start justify-between mb-3">
         <div class="flex-1">

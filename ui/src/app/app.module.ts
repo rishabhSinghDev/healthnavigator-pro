@@ -21,6 +21,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialogModule } from '@angular/material/dialog';
 import { AppShellComponent } from './components/app-shell/app-shell.component';
 import { DashboardComponent } from './modules/precover/pages/dashboard/dashboard.component';
 import { MonitorComponent } from './modules/precover/pages/monitor/monitor.component';
@@ -30,7 +31,7 @@ import { SearchComponent } from './modules/autonav/pages/search/search.component
 import { PrecertComponent } from './modules/autonav/pages/precert/precert.component';
 import { ChatbotComponent } from './shared/components/chatbot/chatbot.component';
 import { LoginComponent } from './pages/login/login.component';
-import { AppointmentsComponent } from './modules/precover/pages/appointments/appointments.component';
+import { AppointmentsComponent, PreCertDialogComponent } from './modules/precover/pages/appointments/appointments.component';
 import { RecoveryPlanComponent } from './modules/precover/pages/recovery-plan/recovery-plan.component';
 import { ActionItemsComponent } from './modules/precover/pages/action-items/action-items.component';
 import { ProviderChatComponent } from './modules/precover/pages/provider-chat/provider-chat.component';
@@ -55,6 +56,7 @@ import { ApiService } from './services/api.service';
     ChatbotComponent,
     LoginComponent,
     AppointmentsComponent,
+    PreCertDialogComponent,
     RecoveryPlanComponent,
     ActionItemsComponent,
     ProviderChatComponent,
@@ -81,7 +83,8 @@ import { ApiService } from './services/api.service';
     MatDividerModule,
     MatProgressSpinnerModule,
     MatCheckboxModule,
-    MatSelectModule
+    MatSelectModule,
+    MatDialogModule
   ],
   providers: [ApiService],
   bootstrap: [AppComponent]

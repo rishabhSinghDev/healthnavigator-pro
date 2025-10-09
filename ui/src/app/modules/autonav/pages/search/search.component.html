@@ -2,10 +2,15 @@
   <!-- Only show chatbot if not coming from direct link -->
   <div *ngIf="!skipChatbot">
     <app-chatbot (specialty)="onSpecialty($event)" (queryText)="onQueryText($event)"></app-chatbot>
-    <div class="text-sm text-slate-500 dark:text-slate-300 mt-2" *ngIf="selectedSpecialty">
-      Filtering by specialty: <span class="font-medium">{{ selectedSpecialty }}</span>
+    <div class="text-sm text-slate-600 dark:text-slate-300 mt-3 p-3 bg-tranquil-50 dark:bg-tranquil-900/20 rounded-lg" *ngIf="lastQuery">
+      <div class="flex items-center gap-2">
+        <mat-icon class="text-tranquil-600 !text-lg">search</mat-icon>
+        <span>Searching for: <span class="font-semibold">"{{ lastQuery }}"</span></span>
+      </div>
+      <div class="text-xs text-slate-500 mt-1" *ngIf="selectedSpecialty">
+        Showing {{ selectedSpecialty }} specialists based on your symptoms
+      </div>
     </div>
-    <div class="text-xs text-slate-400 mt-1" *ngIf="lastQuery">Query: "{{ lastQuery }}"</div>
   </div>
 
   <!-- Show specialty info when coming from direct link -->
@@ -63,7 +68,7 @@
   </div>
 
   <!-- Availability Calendar Modal -->
-  <div *ngIf="showCalendar" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="closeCalendar()">
+  <div *ngIf="showCalendar" class="fixed inset-0 bg-black/50 flex items-center justify-center" style="z-index: 9999;" (click)="closeCalendar()">
     <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl p-6 max-w-md w-full m-4" (click)="$event.stopPropagation()">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -82,7 +87,7 @@
              (click)="bookSlot(slot)">
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-medium">{{ slot.date }}</div>
+              <div class="font-medium">{{ slot.displayDate || slot.date }}</div>
               <div class="text-sm text-slate-600 dark:text-slate-400">{{ slot.time }}</div>
             </div>
             <mat-icon *ngIf="slot.available" class="text-tranquil-600">event_available</mat-icon>
