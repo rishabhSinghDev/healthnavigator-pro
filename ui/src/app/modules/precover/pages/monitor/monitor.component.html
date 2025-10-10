@@ -198,11 +198,66 @@
     </div>
   </div>
 
-  <!-- AI Call Interface (Commented out for teammate) -->
-  <div *ngIf="false" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-    <!-- AI Call UI to be implemented by teammate -->
-    <div class="text-white text-center p-8">
-      AI Call Interface - To be implemented
+  <!-- AI Call Interface -->
+  <div *ngIf="showAICallInterface" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-2xl w-full m-4 max-h-[90vh] overflow-hidden flex flex-col">
+      <!-- Call Header -->
+      <div class="bg-gradient-to-r from-tranquil-500 to-tranquil-600 text-white p-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="h-16 w-16 rounded-full bg-white/20 flex items-center justify-center animate-pulse">
+              <mat-icon class="!text-4xl">support_agent</mat-icon>
+            </div>
+            <div>
+              <div class="text-2xl font-bold">AI Health Assistant</div>
+              <div class="text-sm opacity-90">Conducting health assessment...</div>
+            </div>
+          </div>
+          <button mat-icon-button (click)="cancelAICall()" class="!text-white">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Call Transcript -->
+      <div class="flex-1 p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900/30">
+        <div class="space-y-4">
+          <div *ngFor="let message of aiCallTranscript" class="flex" [ngClass]="message.startsWith('AI:') ? 'justify-start' : 'justify-end'">
+            <div class="max-w-[80%] rounded-2xl px-4 py-3 shadow" 
+                 [ngClass]="message.startsWith('AI:') ? 'bg-white dark:bg-slate-800 rounded-tl-none' : 'bg-tranquil-500 text-white rounded-tr-none'">
+              <div class="text-sm font-medium mb-1" [ngClass]="message.startsWith('AI:') ? 'text-tranquil-600' : 'text-white/80'">
+                {{ message.startsWith('AI:') ? 'AI Assistant' : 'You' }}
+              </div>
+              <div>{{ message.replace('AI: ', '').replace('You: ', '') }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Listening Indicator -->
+        <div *ngIf="isListening && aiCallActive" class="flex justify-center mt-6">
+          <div class="rounded-full bg-red-500 px-6 py-3 text-white flex items-center gap-3 animate-pulse">
+            <mat-icon>mic</mat-icon>
+            <span class="font-medium">Listening...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Call Controls -->
+      <div class="p-6 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between">
+          <div class="text-sm text-slate-600 dark:text-slate-400">
+            Question {{ currentQuestion + 1 }} of {{ aiQuestions.length }}
+          </div>
+          <div class="flex gap-3">
+            <button mat-stroked-button (click)="skipQuestion()" [disabled]="!aiCallActive || currentQuestion >= aiQuestions.length">
+              Skip Question
+            </button>
+            <button mat-raised-button class="!bg-red-600 hover:!bg-red-700 !text-white" (click)="cancelAICall()">
+              End Call
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

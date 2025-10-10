@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ApiService } from '../../services/api.service';
 
 interface Case {
   id: string;
@@ -17,51 +18,99 @@ interface Case {
   templateUrl: './provider-cases.component.html',
   styleUrls: ['./provider-cases.component.scss']
 })
-export class ProviderCasesComponent {
-  cases: Case[] = [
-    {
-      id: 'CASE-001',
-      patientName: 'Rishabh Singh',
-      patientId: 'PAT-001',
-      issue: 'Knee pain with elevated inflammation markers',
-      severity: 'high',
-      status: 'new',
-      assignedDate: '2024-10-08',
-      lastUpdate: '10 min ago'
-    },
-    {
-      id: 'CASE-002',
-      patientName: 'Priya Sharma',
-      patientId: 'PAT-002',
-      issue: 'Irregular heartbeat detected',
-      severity: 'high',
-      status: 'in-progress',
-      assignedDate: '2024-10-07',
-      lastUpdate: '2 hours ago'
-    },
-    {
-      id: 'CASE-003',
-      patientName: 'Amit Kumar',
-      patientId: 'PAT-003',
-      issue: 'Post-op follow-up required',
-      severity: 'medium',
-      status: 'pending-approval',
-      assignedDate: '2024-10-06',
-      lastUpdate: '1 day ago'
-    },
-    {
-      id: 'CASE-004',
-      patientName: 'Neha Gupta',
-      patientId: 'PAT-004',
-      issue: 'Routine diabetes check',
-      severity: 'low',
-      status: 'in-progress',
-      assignedDate: '2024-10-05',
-      lastUpdate: '2 days ago'
-    }
-  ];
+export class ProviderCasesComponent implements OnInit {
+  cases: Case[] = [];
+  loading = false;
+  providerId: string = '';
+  providerName: string = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private apiService: ApiService
+  ) {}
+
+  ngOnInit(): void {
+    // Get logged-in provider info from localStorage
+    this.providerId = localStorage.getItem('userId') || 'PROV-001';
+    this.providerName = localStorage.getItem('userName') || 'Dr. Rajesh Sharma';
+    this.loadCases();
+  }
+
+  loadCases(): void {
+    this.loading = true;
+    console.log('🔍 Loading cases for provider:', this.providerId);
+    
+    // Fetch appointments for this provider
+    this.apiService.getProviderAppointments(this.providerId).subscribe(
+      appointments => {
+        console.log('✅ Received appointments:', appointments);
+        
+        // Convert appointments to cases format
+        this.cases = appointments.map((appt: any) => {
+          const patientId = this.getPatientIdFromMemberId(appt.memberId || 'MEM-2024-001');
+          console.log(`Converting: memberId=${appt.memberId} → patientId=${patientId}`);
+          
+          return {
+            id: appt.id,
+            patientName: appt.patientName,
+            patientId: patientId,
+            issue: appt.reason || appt.type,
+            severity: this.determineSeverity(appt.severityScore),
+            status: this.mapStatus(appt.status),
+            assignedDate: appt.date,
+            lastUpdate: this.calculateLastUpdate(appt.date)
+          };
+        });
+        
+        console.log('📊 Final cases:', this.cases);
+        this.loading = false;
+      },
+      error => {
+        console.error('❌ Error loading cases:', error);
+        this.loading = false;
+        // Show empty state
+        this.cases = [];
+      }
+    );
+  }
+
+  getPatientIdFromMemberId(memberId: string): string {
+    // Convert MEM-2024-001 to PAT-001
+    return memberId.replace('MEM-2024-', 'PAT-');
+  }
+
+  determineSeverity(severityScore?: number): 'high' | 'medium' | 'low' {
+    if (!severityScore) return 'medium';
+    if (severityScore >= 7) return 'high';
+    if (severityScore >= 4) return 'medium';
+    return 'low';
+  }
+
+  mapStatus(appointmentStatus: string): 'new' | 'in-progress' | 'pending-approval' | 'resolved' {
+    switch(appointmentStatus) {
+      case 'upcoming':
+      case 'confirmed':
+        return 'new';
+      case 'in-progress':
+        return 'in-progress';
+      case 'completed':
+        return 'resolved';
+      default:
+        return 'new';
+    }
+  }
+
+  calculateLastUpdate(appointmentDate: string): string {
+    const date = new Date(appointmentDate);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return '1 day ago';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    return date.toLocaleDateString();
+  }
 
   viewPatientDetails(patientId: string) {
     this.router.navigate(['/provider/patient', patientId]);

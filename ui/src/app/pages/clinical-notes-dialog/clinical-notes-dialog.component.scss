@@ -1,0 +1,17 @@
+.clinical-notes-dialog {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.dialog-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.dialog-content {
+  background: #f8fafc;
+}
+
+mat-form-field {
+  font-size: 14px;
+}

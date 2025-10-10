@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -20,6 +21,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule } from '@angular/material/menu';
@@ -32,7 +34,7 @@ import { SearchComponent } from './modules/autonav/pages/search/search.component
 import { PrecertComponent } from './modules/autonav/pages/precert/precert.component';
 import { ChatbotComponent } from './shared/components/chatbot/chatbot.component';
 import { LoginComponent } from './pages/login/login.component';
-import { AppointmentsComponent } from './modules/precover/pages/appointments/appointments.component';
+import { AppointmentsComponent, PreCertDialogComponent } from './modules/precover/pages/appointments/appointments.component';
 import { RecoveryPlanComponent } from './modules/precover/pages/recovery-plan/recovery-plan.component';
 import { ActionItemsComponent } from './modules/precover/pages/action-items/action-items.component';
 import { ProviderChatComponent } from './modules/precover/pages/provider-chat/provider-chat.component';
@@ -41,6 +43,8 @@ import { ProviderPatientDetailsComponent } from './pages/provider-patient-detail
 import { ProviderChatViewComponent } from './pages/provider-chat-view/provider-chat-view.component';
 import { ProviderRecoveryBuilderComponent } from './pages/provider-recovery-builder/provider-recovery-builder.component';
 import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake.component';
+import { ClinicalNotesDialogComponent } from './pages/clinical-notes-dialog/clinical-notes-dialog.component';
+import { ApiService } from './services/api.service';
 
 @NgModule({
   declarations: [
@@ -57,6 +61,7 @@ import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake
     ChatbotComponent,
     LoginComponent,
     AppointmentsComponent,
+    PreCertDialogComponent,
     RecoveryPlanComponent,
     ActionItemsComponent,
     ProviderChatComponent,
@@ -64,11 +69,13 @@ import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake
     ProviderPatientDetailsComponent,
     ProviderChatViewComponent,
     ProviderRecoveryBuilderComponent,
-    ProviderIntakeComponent
+    ProviderIntakeComponent,
+    ClinicalNotesDialogComponent
   ],
   imports: [
     BrowserModule,
     FormsModule,
+    HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatToolbarModule,
@@ -84,11 +91,12 @@ import { ProviderIntakeComponent } from './pages/provider-intake/provider-intake
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatSelectModule,
+    MatDialogModule,
     MatTooltipModule,
     MatBadgeModule,
     MatMenuModule
   ],
-  providers: [],
+  providers: [ApiService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

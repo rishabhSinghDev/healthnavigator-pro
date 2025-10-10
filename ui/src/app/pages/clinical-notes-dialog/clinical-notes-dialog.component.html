@@ -1,0 +1,285 @@
+<div class="clinical-notes-dialog">
+  <div class="dialog-header flex items-center justify-between p-6 border-b" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div>
+      <h2 class="text-2xl font-semibold">Clinical Visit Notes</h2>
+      <div class="text-sm opacity-90 mt-1">{{ clinicalNotes.patientName }}</div>
+    </div>
+    <button mat-icon-button (click)="cancel()" style="color: white;">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-content p-6" style="max-height: 70vh; overflow-y: auto; background: #f8fafc;">
+    
+    <!-- Patient Context (Pre-populated Info) -->
+    <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-600 rounded">
+      <div class="font-semibold text-sm mb-2 text-blue-900 dark:text-blue-100">📋 Patient Context (Auto-populated)</div>
+      <div class="text-xs space-y-1">
+        <div *ngIf="data.appointmentReason">
+          <span class="font-medium">Appointment Reason:</span> {{ data.appointmentReason }}
+        </div>
+        <div *ngIf="data.medicalHistory && data.medicalHistory.length > 0">
+          <span class="font-medium">Medical History:</span> {{ data.medicalHistory.join(', ') }}
+        </div>
+        <div *ngIf="data.currentMedications && data.currentMedications.length > 0">
+          <span class="font-medium">Current Medications:</span> {{ data.currentMedications.join(', ') }}
+        </div>
+        <div *ngIf="data.allergies && data.allergies.length > 0" class="text-red-600">
+          <span class="font-medium">⚠️ Allergies:</span> {{ data.allergies.join(', ') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Chief Complaint -->
+    <div class="mb-6">
+      <label class="block text-sm font-medium mb-2">Chief Complaint</label>
+      <mat-form-field class="w-full" appearance="outline">
+        <textarea matInput 
+                  [(ngModel)]="clinicalNotes.chiefComplaint" 
+                  placeholder="Patient's main reason for visit"
+                  rows="2"></textarea>
+      </mat-form-field>
+    </div>
+
+    <!-- SOAP Notes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div>
+        <label class="block text-sm font-medium mb-2">Subjective (Patient's Description)</label>
+        <mat-form-field class="w-full" appearance="outline">
+          <textarea matInput 
+                    [(ngModel)]="clinicalNotes.subjectiveNotes" 
+                    placeholder="What the patient tells you"
+                    rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Objective (Physical Exam Findings)</label>
+        <mat-form-field class="w-full" appearance="outline">
+          <textarea matInput 
+                    [(ngModel)]="clinicalNotes.objectiveNotes" 
+                    placeholder="Your observations and exam findings"
+                    rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Assessment (Your Evaluation)</label>
+        <mat-form-field class="w-full" appearance="outline">
+          <textarea matInput 
+                    [(ngModel)]="clinicalNotes.assessment" 
+                    placeholder="Your medical assessment"
+                    rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-2">Plan (Treatment Plan)</label>
+        <mat-form-field class="w-full" appearance="outline">
+          <textarea matInput 
+                    [(ngModel)]="clinicalNotes.plan" 
+                    placeholder="Treatment and management plan"
+                    rows="3"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Diagnoses Section -->
+    <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+      <div class="font-semibold text-lg mb-3 flex items-center gap-2">
+        <mat-icon class="text-blue-600">local_hospital</mat-icon>
+        <span>Diagnoses (ICD-10)</span>
+      </div>
+
+      <!-- Quick select common codes -->
+      <div class="mb-3">
+        <div class="text-xs text-slate-600 dark:text-slate-400 mb-2">Quick Select:</div>
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let icd of commonICDCodes" 
+                  mat-stroked-button 
+                  class="!text-xs !py-1 !px-2"
+                  (click)="selectCommonICD(icd)">
+            {{ icd.code }} - {{ icd.description }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Add diagnosis form -->
+      <div class="mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-2">
+          <mat-form-field class="col-span-3" appearance="outline">
+            <mat-label>ICD-10 Code</mat-label>
+            <input matInput [(ngModel)]="newDiagnosis.code" placeholder="M25.561">
+          </mat-form-field>
+          <mat-form-field class="col-span-7" appearance="outline">
+            <mat-label>Description</mat-label>
+            <input matInput [(ngModel)]="newDiagnosis.description" placeholder="Pain in right knee">
+          </mat-form-field>
+          <div class="col-span-2 flex items-center justify-center">
+            <mat-checkbox [(ngModel)]="newDiagnosis.isPrimary">Primary</mat-checkbox>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button mat-raised-button color="primary" (click)="addDiagnosis()">
+            <mat-icon>add</mat-icon>
+            <span class="ml-1">Add Diagnosis</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Diagnoses list -->
+      <div *ngIf="clinicalNotes.diagnoses.length > 0" class="space-y-2">
+        <div *ngFor="let diag of clinicalNotes.diagnoses; let i = index" 
+             class="flex items-center justify-between p-2 bg-white dark:bg-slate-800 rounded">
+          <div class="flex-1">
+            <span class="font-medium">{{ diag.code }}</span> - {{ diag.description }}
+            <span *ngIf="diag.isPrimary" class="ml-2 px-2 py-1 text-xs bg-blue-600 text-white rounded">Primary</span>
+          </div>
+          <button mat-icon-button color="warn" (click)="removeDiagnosis(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prescriptions Section -->
+    <div class="mb-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+      <div class="font-semibold text-lg mb-3 flex items-center gap-2">
+        <mat-icon class="text-green-600">medication</mat-icon>
+        <span>Prescriptions</span>
+      </div>
+
+      <!-- Add prescription form -->
+      <div class="mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Medication</mat-label>
+            <input matInput [(ngModel)]="newPrescription.medicationName" placeholder="Lisinopril">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Dosage</mat-label>
+            <input matInput [(ngModel)]="newPrescription.dosage" placeholder="10mg">
+          </mat-form-field>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-2">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Frequency</mat-label>
+            <input matInput [(ngModel)]="newPrescription.frequency" placeholder="Once daily">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Duration</mat-label>
+            <input matInput [(ngModel)]="newPrescription.duration" placeholder="30 days">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Instructions</mat-label>
+            <input matInput [(ngModel)]="newPrescription.instructions" placeholder="With food">
+          </mat-form-field>
+        </div>
+        <div class="flex justify-end">
+          <button mat-raised-button color="primary" (click)="addPrescription()">
+            <mat-icon>add</mat-icon>
+            <span class="ml-1">Add Prescription</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prescriptions list -->
+      <div *ngIf="clinicalNotes.prescriptions.length > 0" class="space-y-2">
+        <div *ngFor="let rx of clinicalNotes.prescriptions; let i = index" 
+             class="flex items-center justify-between p-2 bg-white dark:bg-slate-800 rounded">
+          <div class="flex-1">
+            <div class="font-medium">{{ rx.medicationName }} {{ rx.dosage }}</div>
+            <div class="text-sm text-slate-600">{{ rx.frequency }} - {{ rx.duration }}
+              <span *ngIf="rx.instructions" class="ml-2">({{ rx.instructions }})</span>
+            </div>
+          </div>
+          <button mat-icon-button color="warn" (click)="removePrescription(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Procedures Section -->
+    <div class="mb-6 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+      <div class="font-semibold text-lg mb-3 flex items-center gap-2">
+        <mat-icon class="text-purple-600">healing</mat-icon>
+        <span>Procedures/Services (CPT)</span>
+      </div>
+
+      <!-- Quick select common CPT codes -->
+      <div class="mb-3">
+        <div class="text-xs text-slate-600 dark:text-slate-400 mb-2">Quick Select:</div>
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let cpt of commonCPTCodes" 
+                  mat-stroked-button 
+                  class="!text-xs !py-1 !px-2"
+                  (click)="selectCommonCPT(cpt)">
+            {{ cpt.code }} - {{ cpt.description }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Add procedure form -->
+      <div class="mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>CPT Code</mat-label>
+            <input matInput [(ngModel)]="newProcedure.code" placeholder="99213">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Description</mat-label>
+            <input matInput [(ngModel)]="newProcedure.description" placeholder="Office visit">
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="w-full mb-2">
+          <mat-label>Clinical Justification</mat-label>
+          <input matInput [(ngModel)]="newProcedure.justification" placeholder="Medically necessary for...">
+        </mat-form-field>
+        <div class="flex justify-end">
+          <button mat-raised-button color="primary" (click)="addProcedure()">
+            <mat-icon>add</mat-icon>
+            <span class="ml-1">Add Procedure</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Procedures list -->
+      <div *ngIf="clinicalNotes.procedures.length > 0" class="space-y-2">
+        <div *ngFor="let proc of clinicalNotes.procedures; let i = index" 
+             class="flex items-center justify-between p-2 bg-white dark:bg-slate-800 rounded">
+          <div class="flex-1">
+            <div class="font-medium">{{ proc.code}} - {{ proc.description }}</div>
+            <div class="text-sm text-slate-600">{{ proc.justification }}</div>
+          </div>
+          <button mat-icon-button color="warn" (click)="removeProcedure(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Follow-up -->
+    <div class="mb-6">
+      <label class="block text-sm font-medium mb-2">Follow-up Instructions</label>
+      <mat-form-field class="w-full" appearance="outline">
+        <textarea matInput 
+                  [(ngModel)]="clinicalNotes.followUpInstructions" 
+                  placeholder="Instructions for patient follow-up"
+                  rows="2"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="dialog-footer flex justify-end gap-3 p-6 border-t bg-slate-50 dark:bg-slate-800">
+    <button mat-button (click)="cancel()">Cancel</button>
+    <button mat-raised-button 
+            color="primary" 
+            (click)="saveClinicalNotes()"
+            [disabled]="saving">
+      <mat-icon *ngIf="!saving">save</mat-icon>
+      <mat-icon *ngIf="saving" class="animate-spin">refresh</mat-icon>
+      <span class="ml-2">{{ saving ? 'Saving...' : 'Save Notes' }}</span>
+    </button>
+  </div>
+</div>

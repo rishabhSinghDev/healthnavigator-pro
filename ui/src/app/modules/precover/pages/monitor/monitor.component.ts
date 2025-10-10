@@ -18,6 +18,10 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
   showCallPrompt = false;
   showTextForm = false;
   showAllGoodMessage = false;
+  showAICallInterface = false;
+  aiCallActive = false;
+  aiCallTranscript: string[] = [];
+  userResponses: any = {};
   
   // Text form data
   textFormData = {
@@ -28,9 +32,20 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     preferredTime: ''
   };
   
-  // Commented out for teammate to implement
-  // private recognition: any;
-  // private synthesis = window.speechSynthesis;
+  // Speech recognition
+  private recognition: any;
+  private synthesis = window.speechSynthesis;
+  isListening = false;
+  currentQuestion = 0;
+  
+  aiQuestions = [
+    { id: 'symptoms', text: 'What symptoms or issues are you experiencing right now?' },
+    { id: 'duration', text: 'How long have you been experiencing these symptoms?' },
+    { id: 'severity', text: 'On a scale of 1 to 10, how severe is your discomfort?' },
+    { id: 'mentalHealth', text: 'How are you feeling mentally? Any anxiety or stress?' },
+    { id: 'physicalVisit', text: 'Are you comfortable with an in-person visit to a healthcare provider?' },
+    { id: 'timing', text: 'What time would work best for you? Morning, afternoon, or evening?' }
+  ];
 
   constructor(
     public state: AppStateService,
@@ -80,9 +95,14 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this._timer) clearInterval(this._timer);
     if (this._simulationTimer) clearTimeout(this._simulationTimer);
-    // Commented out for teammate
-    // if (this.recognition) this.recognition.stop();
-    // this.synthesis.cancel();
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+      } catch (e) {
+        // Already stopped
+      }
+    }
+    this.synthesis.cancel();
     this.chart?.destroy();
   }
 
@@ -137,9 +157,8 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showCallPrompt = false;
     
     if (wantsCall) {
-      // TODO: Start AI call (handled by teammate)
-      alert('AI Call feature will be implemented by teammate');
-      this.router.navigateByUrl('/precover');
+      // Start AI call
+      this.startAICall();
     } else {
       // Show text form
       this.showTextForm = true;
@@ -193,10 +212,144 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigateByUrl('/precover');
   }
 
-  // AI Call methods commented out for teammate to implement
-  /*
   startAICall() {
-    // To be implemented by teammate
+    this.showAICallInterface = true;
+    this.aiCallActive = true;
+    this.currentQuestion = 0;
+    this.aiCallTranscript = [];
+    this.userResponses = {};
+    
+    // Initialize speech recognition
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      this.recognition = new SpeechRecognition();
+      this.recognition.continuous = false;
+      this.recognition.interimResults = false;
+      this.recognition.lang = 'en-US';
+      
+      this.recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        this.handleUserResponse(transcript);
+      };
+      
+      this.recognition.onerror = () => {
+        this.isListening = false;
+      };
+      
+      this.recognition.onend = () => {
+        this.isListening = false;
+      };
+    }
+    
+    // Start with first question
+    this.askQuestion();
   }
-  */
+
+  askQuestion() {
+    if (this.currentQuestion >= this.aiQuestions.length) {
+      this.endAICall();
+      return;
+    }
+    
+    const question = this.aiQuestions[this.currentQuestion];
+    this.aiCallTranscript.push(`AI: ${question.text}`);
+    
+    // Speak the question
+    this.speak(question.text);
+  }
+
+  speak(text: string) {
+    if (this.synthesis) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      utterance.onend = () => {
+        // Start listening after AI finishes speaking
+        if (this.currentQuestion < this.aiQuestions.length) {
+          setTimeout(() => this.startListening(), 500);
+        }
+      };
+      this.synthesis.speak(utterance);
+    }
+  }
+
+  startListening() {
+    if (this.recognition && !this.isListening) {
+      this.isListening = true;
+      this.recognition.start();
+    }
+  }
+
+  handleUserResponse(transcript: string) {
+    const question = this.aiQuestions[this.currentQuestion];
+    this.userResponses[question.id] = transcript;
+    this.aiCallTranscript.push(`You: ${transcript}`);
+    
+    // Move to next question
+    this.currentQuestion++;
+    setTimeout(() => this.askQuestion(), 1000);
+  }
+
+  skipQuestion() {
+    const question = this.aiQuestions[this.currentQuestion];
+    this.userResponses[question.id] = 'Skipped';
+    this.aiCallTranscript.push(`You: [Skipped]`);
+    this.currentQuestion++;
+    this.askQuestion();
+  }
+
+  endAICall() {
+    this.aiCallActive = false;
+    this.synthesis.cancel();
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+      } catch (e) {
+        // Already stopped
+      }
+    }
+    
+    // Analyze responses and recommend specialist
+    this.analyzeAndRecommend();
+  }
+
+  analyzeAndRecommend() {
+    // Simple keyword-based analysis
+    const symptoms = this.userResponses['symptoms']?.toLowerCase() || '';
+    let specialty = 'General';
+    
+    if (symptoms.includes('chest') || symptoms.includes('heart') || symptoms.includes('breath')) {
+      specialty = 'Cardiology';
+    } else if (symptoms.includes('knee') || symptoms.includes('joint') || symptoms.includes('pain')) {
+      specialty = 'Orthopedics';
+    } else if (symptoms.includes('skin') || symptoms.includes('rash')) {
+      specialty = 'Dermatology';
+    }
+    
+    // Show summary
+    const summary = `Based on your responses, I recommend seeing a ${specialty} specialist. I've found available providers near you.`;
+    this.speak(summary);
+    this.aiCallTranscript.push(`AI: ${summary}`);
+    
+    // Navigate to Find Care with recommended specialty
+    setTimeout(() => {
+      this.router.navigate(['/autonav/search'], { 
+        queryParams: { specialty, skipChat: 'true' } 
+      });
+    }, 5000);
+  }
+
+  cancelAICall() {
+    this.aiCallActive = false;
+    this.showAICallInterface = false;
+    this.synthesis.cancel();
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+      } catch (e) {
+        // Already stopped
+      }
+    }
+    this.router.navigateByUrl('/precover');
+  }
 }

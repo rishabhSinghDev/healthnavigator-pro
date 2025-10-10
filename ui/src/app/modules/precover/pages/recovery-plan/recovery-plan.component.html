@@ -1,21 +1,44 @@
 <section class="space-y-6">
-  <!-- Header -->
-  <div>
-    <div class="text-2xl font-semibold mb-2">{{ planTitle }}</div>
-    <div class="text-sm text-slate-600 dark:text-slate-400 space-y-1">
-      <div class="flex items-center gap-2">
-        <mat-icon class="!text-base">person</mat-icon>
-        <span>Prescribed by: {{ providerName }}</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <mat-icon class="!text-base">calendar_today</mat-icon>
-        <span>{{ startDate }} - {{ estimatedCompletion }}</span>
-      </div>
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex items-center justify-center py-12">
+    <mat-icon class="animate-spin !text-4xl">refresh</mat-icon>
+    <span class="ml-3 text-lg">Loading recovery plan...</span>
+  </div>
+
+  <!-- Empty State - No Recovery Plan -->
+  <div *ngIf="!loading && !hasPlan" class="text-center py-12">
+    <div class="rounded-xl bg-slate-50 dark:bg-slate-800/30 p-8">
+      <mat-icon class="!text-6xl text-slate-400 mb-4">assignment</mat-icon>
+      <div class="text-xl font-semibold mb-2">No Recovery Plan Yet</div>
+      <p class="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+        {{ message || 'Your healthcare provider will create a personalized recovery plan after your first appointment.' }}
+      </p>
+      <button mat-raised-button class="mt-6 !bg-tranquil-600 hover:!bg-tranquil-700 !text-white" routerLink="/autonav/search">
+        <mat-icon>search</mat-icon>
+        <span class="ml-2">Find a Provider</span>
+      </button>
     </div>
   </div>
 
-  <!-- Overall Progress -->
-  <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
+  <!-- Has Recovery Plan -->
+  <div *ngIf="!loading && hasPlan">
+    <!-- Header -->
+    <div>
+      <div class="text-2xl font-semibold mb-2">{{ planTitle }}</div>
+      <div class="text-sm text-slate-600 dark:text-slate-400 space-y-1">
+        <div class="flex items-center gap-2">
+          <mat-icon class="!text-base">person</mat-icon>
+          <span>Prescribed by: {{ providerName }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <mat-icon class="!text-base">calendar_today</mat-icon>
+          <span>{{ startDate }} - {{ estimatedCompletion }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-6">
     <div class="flex items-center justify-between mb-3">
       <div class="font-semibold text-lg">Overall Progress</div>
       <div class="text-2xl font-bold text-tranquil-600">{{ overallProgress }}%</div>
@@ -79,5 +102,6 @@
       <mat-icon>schedule</mat-icon>
       <span class="ml-2">Schedule Follow-up</span>
     </button>
+  </div>
   </div>
 </section>

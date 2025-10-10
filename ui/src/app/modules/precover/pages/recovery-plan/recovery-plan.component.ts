@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ApiService } from '../../../../services/api.service';
 
 interface Milestone {
+  id?: string;
   title: string;
-  description: string;
-  targetDate: string;
+  description?: string;
+  targetDate?: string;
   status: 'completed' | 'in-progress' | 'pending';
   progress: number;
 }
@@ -13,43 +15,73 @@ interface Milestone {
   templateUrl: './recovery-plan.component.html',
   styleUrls: ['./recovery-plan.component.scss']
 })
-export class RecoveryPlanComponent {
-  planTitle = 'Post-Knee Surgery Recovery Plan';
-  providerName = 'Dr. Sharma - Noida Knee & Joint Care';
-  startDate = '2024-09-01';
-  estimatedCompletion = '2024-12-01';
-  overallProgress = 45;
+export class RecoveryPlanComponent implements OnInit {
+  planTitle: string | null = null;
+  providerName: string | null = null;
+  providerId: string | null = null;
+  startDate: string | null = null;
+  estimatedCompletion: string | null = null;
+  overallProgress = 0;
+  loading = false;
+  hasPlan = false;
+  message: string | null = null;
 
-  milestones: Milestone[] = [
-    {
-      title: 'Phase 1: Immediate Post-Op (Weeks 1-2)',
-      description: 'Rest, ice, compression, elevation. Pain management and wound care.',
-      targetDate: '2024-09-14',
-      status: 'completed',
-      progress: 100
-    },
-    {
-      title: 'Phase 2: Early Rehabilitation (Weeks 3-6)',
-      description: 'Begin gentle range-of-motion exercises. Physical therapy 3x/week.',
-      targetDate: '2024-10-12',
-      status: 'in-progress',
-      progress: 65
-    },
-    {
-      title: 'Phase 3: Strength Building (Weeks 7-10)',
-      description: 'Progressive resistance training. Increase weight-bearing activities.',
-      targetDate: '2024-11-09',
-      status: 'pending',
-      progress: 0
-    },
-    {
-      title: 'Phase 4: Return to Activity (Weeks 11-16)',
-      description: 'Sport-specific training. Full return to normal activities.',
-      targetDate: '2024-12-01',
-      status: 'pending',
-      progress: 0
-    }
-  ];
+  milestones: Milestone[] = [];
+
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit() {
+    this.loadRecoveryPlan();
+  }
+
+  loadRecoveryPlan() {
+    this.loading = true;
+    const memberId = localStorage.getItem('userId') || 'MEM-2024-001';
+    
+    console.log('📋 Loading recovery plan for:', memberId);
+    
+    this.apiService.getRecoveryPlan(memberId).subscribe(
+      plan => {
+        console.log('✅ Recovery plan response:', plan);
+        
+        if (plan && plan.planId) {
+          this.hasPlan = true;
+          this.planTitle = plan.title;
+          this.providerName = plan.createdBy;
+          this.providerId = plan.createdByProviderId;
+          this.startDate = new Date(plan.startDate).toLocaleDateString();
+          this.overallProgress = plan.overallProgress || 0;
+          
+          // Calculate estimated completion
+          if (plan.durationWeeks) {
+            const start = new Date(plan.startDate);
+            const end = new Date(start);
+            end.setDate(end.getDate() + (plan.durationWeeks * 7));
+            this.estimatedCompletion = end.toLocaleDateString();
+          }
+          
+          // Map milestones
+          this.milestones = (plan.milestones || []).map((m: any) => ({
+            id: m.id,
+            title: m.title,
+            status: m.status,
+            progress: m.progress
+          }));
+        } else {
+          this.hasPlan = false;
+          this.message = plan.message || 'No recovery plan assigned yet.';
+        }
+        
+        this.loading = false;
+      },
+      error => {
+        console.error('❌ Error loading recovery plan:', error);
+        this.loading = false;
+        this.hasPlan = false;
+        this.message = 'Unable to load recovery plan. Please try again later.';
+      }
+    );
+  }
 
   getStatusColor(status: string): string {
     switch(status) {
