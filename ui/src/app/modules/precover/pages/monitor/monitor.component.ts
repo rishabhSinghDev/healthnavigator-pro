@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { AfterViewInit, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppStateService } from '../../../../shared/state/app-state.service';
@@ -11,6 +11,7 @@ import { Chart, ChartConfiguration, LineController, LineElement, PointElement, L
 })
 export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('transcriptContainer') transcriptContainer?: ElementRef<HTMLDivElement>;
   chart?: Chart;
   isSimulation = false;
   showThresholdAlert = false;
@@ -44,13 +45,17 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     { id: 'severity', text: 'On a scale of 1 to 10, how severe is your discomfort?' },
     { id: 'mentalHealth', text: 'How are you feeling mentally? Any anxiety or stress?' },
     { id: 'physicalVisit', text: 'Are you comfortable with an in-person visit to a healthcare provider?' },
+    { id: 'preferredDate', text: 'What date would work best for you? Please say the date.' },
     { id: 'timing', text: 'What time would work best for you? Morning, afternoon, or evening?' }
   ];
+
+  showProviderButton = false;
 
   constructor(
     public state: AppStateService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {
     Chart.register(LineController, LineElement, PointElement, LinearScale, Tooltip, Legend, CategoryScale);
   }
@@ -253,6 +258,7 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     
     const question = this.aiQuestions[this.currentQuestion];
     this.aiCallTranscript.push(`AI: ${question.text}`);
+    this.scrollToBottom();
     
     // Speak the question
     this.speak(question.text);
@@ -277,6 +283,8 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.recognition && !this.isListening) {
       this.isListening = true;
       this.recognition.start();
+      // Scroll when listening indicator appears
+      this.scrollToBottom();
     }
   }
 
@@ -284,6 +292,7 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     const question = this.aiQuestions[this.currentQuestion];
     this.userResponses[question.id] = transcript;
     this.aiCallTranscript.push(`You: ${transcript}`);
+    this.scrollToBottom();
     
     // Move to next question
     this.currentQuestion++;
@@ -294,19 +303,69 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     const question = this.aiQuestions[this.currentQuestion];
     this.userResponses[question.id] = 'Skipped';
     this.aiCallTranscript.push(`You: [Skipped]`);
+    this.scrollToBottom();
     this.currentQuestion++;
     this.askQuestion();
   }
 
+  scrollToBottom() {
+    // Force change detection first
+    this.cdr.detectChanges();
+    
+    // Immediate scroll attempt
+    this.performScroll();
+    
+    // Then scroll with multiple attempts to ensure it works
+    setTimeout(() => {
+      this.performScroll();
+    }, 100);
+    
+    setTimeout(() => {
+      this.performScroll();
+    }, 300);
+    
+    setTimeout(() => {
+      this.performScroll();
+    }, 600);
+  }
+
+  private performScroll() {
+    if (this.transcriptContainer) {
+      const element = this.transcriptContainer.nativeElement;
+      // Use scrollTop for instant scroll
+      element.scrollTop = element.scrollHeight;
+      console.log('Scrolled to:', element.scrollHeight, 'Current scrollTop:', element.scrollTop);
+    }
+  }
+
   endAICall() {
     this.aiCallActive = false;
-    this.synthesis.cancel();
+    this.isListening = false;
+    
+    // Cancel any ongoing speech synthesis
+    if (this.synthesis) {
+      this.synthesis.cancel();
+    }
+    
+    // Properly stop and dispose of speech recognition
     if (this.recognition) {
       try {
+        // Remove event listeners to prevent memory leaks
+        this.recognition.onresult = null;
+        this.recognition.onerror = null;
+        this.recognition.onend = null;
+        
+        // Stop the recognition
         this.recognition.stop();
+        
+        // Abort to immediately release microphone
+        this.recognition.abort();
       } catch (e) {
-        // Already stopped
+        console.log('Recognition already stopped');
       }
+      
+      // Clear the recognition object
+      this.recognition = null;
     }
     
     // Analyze responses and recommend specialist
@@ -327,16 +386,33 @@ export class MonitorComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     
     // Show summary
-    const summary = `Based on your responses, I recommend seeing a ${specialty} specialist. I've found available providers near you.`;
+    const summary = `Based on your responses, I recommend seeing a ${specialty} specialist. I've found available providers near you. Click the button below to view them.`;
     this.speak(summary);
     this.aiCallTranscript.push(`AI: ${summary}`);
+    this.scrollToBottom();
     
-    // Navigate to Find Care with recommended specialty
+    // Show button instead of auto-navigation
     setTimeout(() => {
-      this.router.navigate(['/autonav/search'], { 
-        queryParams: { specialty, skipChat: 'true' } 
-      });
-    }, 5000);
+      this.showProviderButton = true;
+      this.scrollToBottom();
+    }, 3000);
+  }
+
+  navigateToProviders() {
+    const symptoms = this.userResponses['symptoms']?.toLowerCase() || '';
+    let specialty = 'General';
+    
+    if (symptoms.includes('chest') || symptoms.includes('heart') || symptoms.includes('breath')) {
+      specialty = 'Cardiology';
+    } else if (symptoms.includes('knee') || symptoms.includes('joint') || symptoms.includes('pain')) {
+      specialty = 'Orthopedics';
+    } else if (symptoms.includes('skin') || symptoms.includes('rash')) {
+      specialty = 'Dermatology';
+    }
+    
+    this.router.navigate(['/autonav/search'], { 
+      queryParams: { specialty, skipChat: 'true' } 
+    });
   }
 
   cancelAICall() {

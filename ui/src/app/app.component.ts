@@ -17,7 +17,7 @@ import { filter } from 'rxjs/operators';
 export class AppComponent {
   title = 'ui';
 
-  isDark = false;
+  isDark = true;
 
   constructor(private router: Router) {
     // Initialize theme from persisted preference or system
@@ -27,8 +27,8 @@ export class AppComponent {
     } else if (saved === 'light') {
       this.isDark = false;
     } else {
-      // fallback: prefer light for demo tranquility
-      this.isDark = false;
+      // fallback: prefer dark theme by default
+      this.isDark = true;
     }
     this.applyTheme();
 

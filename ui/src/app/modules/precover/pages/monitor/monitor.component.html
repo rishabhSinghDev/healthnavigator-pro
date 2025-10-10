@@ -139,7 +139,7 @@
   <div *ngIf="showTextForm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="rounded-xl bg-white dark:bg-slate-800 shadow-2xl max-w-2xl w-full my-8 relative">
       <!-- Close button -->
-      <button mat-icon-button class="absolute top-4 right-4 z-10" (click)="cancelTextForm()">
+      <button mat-icon-button class="absolute top-4 z-10" (click)="cancelTextForm()">
         <mat-icon>close</mat-icon>
       </button>
 
@@ -150,39 +150,77 @@
         </div>
 
         <div class="space-y-4">
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Describe your condition</mat-label>
-            <textarea matInput [(ngModel)]="textFormData.condition" rows="3" placeholder="Please describe what you're experiencing..." required></textarea>
-          </mat-form-field>
+          <!-- Condition -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              Describe your condition <span class="text-red-500">*</span>
+            </label>
+            <textarea 
+              [(ngModel)]="textFormData.condition" 
+              rows="3" 
+              placeholder="Please describe what you're experiencing..." 
+              required
+              class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-tranquil-500 focus:ring-2 focus:ring-tranquil-200 transition-all outline-none">
+            </textarea>
+          </div>
 
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>How are you feeling mentally?</mat-label>
-            <textarea matInput [(ngModel)]="textFormData.mentalHealth" rows="2" placeholder="Any anxiety, stress, or other concerns?" required></textarea>
-          </mat-form-field>
+          <!-- Mental Health -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              How are you feeling mentally? <span class="text-red-500">*</span>
+            </label>
+            <textarea 
+              [(ngModel)]="textFormData.mentalHealth" 
+              rows="2" 
+              placeholder="Any anxiety, stress, or other concerns?" 
+              required
+              class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-tranquil-500 focus:ring-2 focus:ring-tranquil-200 transition-all outline-none">
+            </textarea>
+          </div>
 
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Are you comfortable with a physical visit?</mat-label>
-            <mat-select [(ngModel)]="textFormData.physicalVisit" required>
-              <mat-option value="yes">Yes, I'm comfortable</mat-option>
-              <mat-option value="no">No, prefer virtual</mat-option>
-              <mat-option value="maybe">Not sure yet</mat-option>
-            </mat-select>
-          </mat-form-field>
+          <!-- Physical Visit -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              Are you comfortable with a physical visit? <span class="text-red-500">*</span>
+            </label>
+            <select 
+              [(ngModel)]="textFormData.physicalVisit" 
+              required
+              class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:border-tranquil-500 focus:ring-2 focus:ring-tranquil-200 transition-all outline-none">
+              <option value="">Select an option</option>
+              <option value="yes">Yes, I'm comfortable</option>
+              <option value="no">No, prefer virtual</option>
+              <option value="maybe">Not sure yet</option>
+            </select>
+          </div>
 
+          <!-- Date and Time -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Preferred Date</mat-label>
-              <input matInput type="date" [(ngModel)]="textFormData.preferredDate" required />
-            </mat-form-field>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Preferred Date <span class="text-red-500">*</span>
+              </label>
+              <input 
+                type="date" 
+                [(ngModel)]="textFormData.preferredDate" 
+                required
+                class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:border-tranquil-500 focus:ring-2 focus:ring-tranquil-200 transition-all outline-none" />
+            </div>
 
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Preferred Time</mat-label>
-              <mat-select [(ngModel)]="textFormData.preferredTime" required>
-                <mat-option value="morning">Morning (9 AM - 12 PM)</mat-option>
-                <mat-option value="afternoon">Afternoon (12 PM - 5 PM)</mat-option>
-                <mat-option value="evening">Evening (5 PM - 8 PM)</mat-option>
-              </mat-select>
-            </mat-form-field>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Preferred Time <span class="text-red-500">*</span>
+              </label>
+              <select 
+                [(ngModel)]="textFormData.preferredTime" 
+                required
+                class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:border-tranquil-500 focus:ring-2 focus:ring-tranquil-200 transition-all outline-none">
+                <option value="">Select a time</option>
+                <option value="morning">Morning (9 AM - 12 PM)</option>
+                <option value="afternoon">Afternoon (12 PM - 5 PM)</option>
+                <option value="evening">Evening (5 PM - 8 PM)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -220,10 +258,10 @@
       </div>
 
       <!-- Call Transcript -->
-      <div class="flex-1 p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900/30">
+      <div #transcriptContainer class="p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900/30 scroll-smooth" style="height: 400px; max-height: 400px;">
         <div class="space-y-4">
           <div *ngFor="let message of aiCallTranscript" class="flex" [ngClass]="message.startsWith('AI:') ? 'justify-start' : 'justify-end'">
-            <div class="max-w-[80%] rounded-2xl px-4 py-3 shadow" 
+            <div class="max-w-[80%] rounded-2xl px-4 py-3 shadow"
                  [ngClass]="message.startsWith('AI:') ? 'bg-white dark:bg-slate-800 rounded-tl-none' : 'bg-tranquil-500 text-white rounded-tr-none'">
               <div class="text-sm font-medium mb-1" [ngClass]="message.startsWith('AI:') ? 'text-tranquil-600' : 'text-white/80'">
                 {{ message.startsWith('AI:') ? 'AI Assistant' : 'You' }}
@@ -239,6 +277,14 @@
             <mat-icon>mic</mat-icon>
             <span class="font-medium">Listening...</span>
           </div>
+        </div>
+
+        <!-- Provider Button -->
+        <div *ngIf="showProviderButton" class="flex justify-center mt-6">
+          <button mat-raised-button class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-3 !px-8" (click)="navigateToProviders()">
+            <mat-icon class="mr-2">search</mat-icon>
+            <span>View Available Providers</span>
+          </button>
         </div>
       </div>
 

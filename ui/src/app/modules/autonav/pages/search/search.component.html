@@ -1,4 +1,15 @@
 <section class="space-y-4">
+  <!-- Back to Dashboard Button -->
+  <div class="flex justify-between items-center">
+    <button 
+      mat-stroked-button 
+      class="!border-tranquil-500 !text-tranquil-600 dark:!text-tranquil-400"
+      (click)="goToDashboard()">
+      <mat-icon class="mr-1">arrow_back</mat-icon>
+      <span>Back to Dashboard</span>
+    </button>
+  </div>
+
   <!-- Only show chatbot if not coming from direct link -->
   <div *ngIf="!skipChatbot">
     <app-chatbot (specialty)="onSpecialty($event)" (queryText)="onQueryText($event)"></app-chatbot>
@@ -25,21 +36,61 @@
   </div>
 
   <!-- Network Filter -->
-  <div *ngIf="showResults" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-3">
-    <div class="flex items-center gap-3">
-      <span class="text-sm font-medium">Network:</span>
-      <mat-chip-listbox [(ngModel)]="networkFilter">
-        <mat-chip value="all" [selected]="networkFilter === 'all'">All Providers</mat-chip>
-        <mat-chip value="in-network" [selected]="networkFilter === 'in-network'">In-Network</mat-chip>
-        <mat-chip value="out-of-network" [selected]="networkFilter === 'out-of-network'">Out-of-Network</mat-chip>
-      </mat-chip-listbox>
+  <div *ngIf="showResults" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+    <div class="flex items-center gap-3 flex-wrap">
+      <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Filter by Network:</span>
+      <div class="flex gap-2">
+        <button 
+          (click)="onNetworkFilterChange('all')"
+          [class]="networkFilter === 'all' ? 'bg-tranquil-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'"
+          class="px-4 py-2 rounded-full text-sm font-medium transition-all hover:shadow-md">
+          All Providers
+        </button>
+        <button 
+          (click)="onNetworkFilterChange('in-network')"
+          [class]="networkFilter === 'in-network' ? 'bg-green-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'"
+          class="px-4 py-2 rounded-full text-sm font-medium transition-all hover:shadow-md">
+          In-Network
+        </button>
+        <button 
+          (click)="onNetworkFilterChange('out-of-network')"
+          [class]="networkFilter === 'out-of-network' ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'"
+          class="px-4 py-2 rounded-full text-sm font-medium transition-all hover:shadow-md">
+          Out-of-Network
+        </button>
+      </div>
     </div>
   </div>
 
   <div *ngIf="showResults" class="space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-2">
-        <div #mapContainer class="map-container rounded-lg"></div>
+      <div class="space-y-3">
+        <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-2 relative">
+          <div #mapContainer class="map-container rounded-lg"></div>
+        </div>
+        
+        <!-- Share Route Button (shown below map when route is active) -->
+        <div *ngIf="showRoute && bookedAppointment" class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <mat-icon class="text-tranquil-600">directions</mat-icon>
+            <div class="flex-1">
+              <div class="font-semibold text-slate-900 dark:text-slate-100">Route to {{ bookedAppointment.providerName }}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400">{{ bookedAppointment.address }}</div>
+            </div>
+          </div>
+          
+          <button 
+            mat-raised-button 
+            class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white w-full !py-3"
+            (click)="shareRoute()">
+            <mat-icon class="mr-2">share</mat-icon>
+            <span>Share Route to Mobile</span>
+          </button>
+          
+          <div class="mt-2 text-xs text-slate-500 dark:text-slate-400 text-center">
+            Route details will be sent to your registered mobile number
+          </div>
+        </div>
       </div>
 
       <div class="rounded-xl bg-white/70 dark:bg-slate-800/60 shadow">
@@ -97,4 +148,17 @@
       </div>
     </div>
   </div>
+
+  <!-- Booking Success Modal -->
+  <app-booking-success
+    *ngIf="showBookingSuccess && bookedAppointment"
+    [providerName]="bookedAppointment.providerName"
+    [appointmentDate]="bookedAppointment.date"
+    [appointmentTime]="bookedAppointment.time"
+    [specialty]="bookedAppointment.specialty"
+    [address]="bookedAppointment.address"
+    [confirmationCode]="bookedAppointment.confirmationCode"
+    (close)="closeBookingSuccess()"
+    (navigate)="showNavigationRoute()">
+  </app-booking-success>
 </section>

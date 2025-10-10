@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../buildMultiTargeting/HealthNavigatorPro.API.props" />
+</Project>

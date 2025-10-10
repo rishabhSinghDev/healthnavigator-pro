@@ -241,8 +241,8 @@ namespace HealthNavigatorPro.API.Services
                     YearsOfExperience = 15,
                     Location = new Location
                     {
-                        Lat = 28.5355,
-                        Lng = 77.3910,
+                        Lat = 28.5450,
+                        Lng = 77.3980,
                         Address = "Apollo Hospital, Sector 26, Noida",
                         Distance = 2.5
                     },

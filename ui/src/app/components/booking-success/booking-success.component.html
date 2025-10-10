@@ -1,0 +1,79 @@
+<div class="fixed inset-0 bg-black/60 flex items-center justify-center p-4" style="z-index: 10000;">
+  <div class="rounded-2xl bg-white dark:bg-slate-800 shadow-2xl max-w-md w-full animate-scale-in">
+    <!-- Success Icon -->
+    <div class="p-8 text-center">
+      <div class="mx-auto w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4 animate-bounce-once">
+        <mat-icon class="!text-2xl text-green-600 dark:text-green-400">check_circle</mat-icon>
+      </div>
+
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+        Booking Successful! 🎉
+      </h2>
+
+      <p class="text-slate-600 dark:text-slate-400 mb-6">
+        Your appointment has been confirmed
+      </p>
+
+      <!-- Appointment Details -->
+      <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 text-left space-y-3 mb-6">
+        <div class="flex items-start gap-3">
+          <mat-icon class="text-tranquil-600 !text-xl">person</mat-icon>
+          <div class="flex-1">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Provider</div>
+            <div class="font-semibold text-slate-900 dark:text-slate-100">{{ providerName }}</div>
+            <div class="text-sm text-slate-600 dark:text-slate-300">{{ specialty }}</div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="flex items-start gap-3">
+          <mat-icon class="text-tranquil-600 !text-xl">event</mat-icon>
+          <div class="flex-1">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Date & Time</div>
+            <div class="font-semibold text-slate-900 dark:text-slate-100">{{ appointmentDate }}</div>
+            <div class="text-sm text-slate-600 dark:text-slate-300">{{ appointmentTime }}</div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="flex items-start gap-3">
+          <mat-icon class="text-tranquil-600 !text-xl">location_on</mat-icon>
+          <div class="flex-1">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Location</div>
+            <div class="text-sm text-slate-900 dark:text-slate-100">{{ address }}</div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="flex items-start gap-3">
+          <mat-icon class="text-tranquil-600 !text-xl">confirmation_number</mat-icon>
+          <div class="flex-1">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Confirmation Code</div>
+            <div class="font-mono font-semibold text-slate-900 dark:text-slate-100">{{ confirmationCode }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-3">
+        <button
+          mat-raised-button
+          class="!bg-tranquil-600 hover:!bg-tranquil-700 !text-white !py-3 w-full"
+          (click)="onNavigate()">
+          <mat-icon class="mr-2">directions</mat-icon>
+          <span>View Route</span>
+        </button>
+
+        <button
+          mat-stroked-button
+          class="!py-3 w-full"
+          (click)="onClose()">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
